@@ -38,11 +38,11 @@ packages/
 ### 1. Добавить как submodule
 
 ```bash
-git submodule add git@github.com:chigan0/bc-igosha.git bc-embedded
+git submodule add git@github.com:chigan0/bc-igosha.git bc-igosha
 git submodule update --init --recursive
 ```
 
-`--recursive` подтянет `bc-vue-ui` внутри bc-embedded.
+`--recursive` подтянет `bc-vue-ui` внутри bc-igosha.
 
 ### 2. package.json — workspaces
 
@@ -50,13 +50,13 @@ git submodule update --init --recursive
 
 ```json
 {
-  "workspaces": ["bc-embedded"]
+  "workspaces": ["bc-igosha"]
 }
 ```
 
-Это объединит зависимости bc-embedded с корневыми в один `node_modules`.
+Это объединит зависимости bc-igosha с корневыми в один `node_modules`.
 
-Также добавить в `dependencies` всё из `peerDependencies` bc-embedded:
+Также добавить в `dependencies` всё из `peerDependencies` bc-igosha:
 
 ```json
 "dependencies": {
@@ -80,7 +80,7 @@ npm install
 ```ts
 import { defineConfig } from 'vite'
 import vue from '@vitejs/plugin-vue'
-import { aliases } from './bc-embedded/aliases'
+import { aliases } from './bc-igosha/aliases'
 
 export default defineConfig({
   plugins: [vue()],
@@ -90,7 +90,7 @@ export default defineConfig({
 })
 ```
 
-`aliases` из bc-embedded задаёт `@core` → `bc-embedded/src` и `@bibizyanki/bc-vue-ui`.
+`aliases` из bc-igosha задаёт `@core` → `bc-igosha/src` и `@bibizyanki/bc-vue-ui`.
 
 ### 4. tsconfig.app.json
 
@@ -101,16 +101,16 @@ export default defineConfig({
     "env.d.ts",
     "src/**/*",
     "src/**/*.vue",
-    "bc-embedded/src/**/*",
-    "bc-embedded/src/**/*.vue",
-    "bc-embedded/packages/bc-vue-ui/**/*",
-    "bc-embedded/packages/bc-vue-ui/**/*.vue"
+    "bc-igosha/src/**/*",
+    "bc-igosha/src/**/*.vue",
+    "bc-igosha/packages/bc-vue-ui/**/*",
+    "bc-igosha/packages/bc-vue-ui/**/*.vue"
   ],
   "compilerOptions": {
     "paths": {
-      "@core/*": ["./bc-embedded/src/*"],
-      "@bibizyanki/bc-vue-ui": ["./bc-embedded/packages/bc-vue-ui/index.ts"],
-      "@bibizyanki/bc-vue-ui/*": ["./bc-embedded/packages/bc-vue-ui/*"]
+      "@core/*": ["./bc-igosha/src/*"],
+      "@bibizyanki/bc-vue-ui": ["./bc-igosha/packages/bc-vue-ui/index.ts"],
+      "@bibizyanki/bc-vue-ui/*": ["./bc-igosha/packages/bc-vue-ui/*"]
     }
   }
 }
@@ -118,10 +118,10 @@ export default defineConfig({
 
 ### 5. .env
 
-Скопировать `bc-embedded/env.example` в `.env.development`:
+Скопировать `bc-igosha/env.example` в `.env.development`:
 
 ```bash
-cp bc-embedded/env.example .env.development
+cp bc-igosha/env.example .env.development
 ```
 
 | Переменная | Описание |
@@ -257,7 +257,7 @@ const { rows, fetchAll, createItem, updateItem, deleteItem, fetchPending } =
 ## Обновление core
 
 ```bash
-git submodule update --remote bc-embedded
+git submodule update --remote bc-igosha
 ```
 
 TypeScript сразу покажет ошибки если core поменял интерфейс.
