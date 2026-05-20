@@ -1,0 +1,356 @@
+*,
+input,
+input::placeholder{
+	/* 'Manrope', */
+	font-family: 'Manrope', 'Inter', 'Nunito', sans-serif;
+}
+
+:root{
+	font-size: 16px;
+	--font-size-xs: 0.75rem;  /* 12px */
+	--font-size-sm: 0.875rem; /* 14px */
+	--font-size-base: clamp(0.9rem, 1vw + 0.5rem, 1rem);
+	--font-size-lg: 1.25rem;  /* 20px */
+	--font-size-xl: 1.5rem;   /* 24px */
+	--font-size-2xl: 2rem;    /* 32px */
+	
+	/* Brand — айдентика, фоны, logo, sidebar */
+	--color-brand: #2D3277;
+	--color-brand-dark: #171B4B;
+	--color-brand-10: #0057A81A;
+
+	/* Primary — интерактив: кнопки, ссылки, фокусы */
+	--color-primary: #4769F2;
+	--color-primary-accent: #4047A6;
+	--color-primary-muted: #8893BD;
+
+	/* Secondary — текст второго уровня, подписи */
+	--color-secondary: #2D3277;
+
+	/* Neutral */
+	--color-white: #ffffff;
+	--color-background: #191A20;
+	--color-background-alt: #F8F8FA;
+	--color-neutral-900: #47484E;
+	--color-light-blue-gray: #DFE2F0;
+	--color-silver: #CBCFE0;
+	--color-soft-gray: #B5B5C3;
+
+	/* Status (forms, validation) */
+	--color-error: #E36161;
+	--color-red: #B13A3C;
+	--color-success: #059669;
+
+	/* Semantic action colors — статусы, кнопки действий */
+	--color-danger:       #DC2626;
+	--color-danger-bg:    #FEE2E2;
+	--color-warning:      #B45309;
+	--color-warning-bg:   #FEF3C7;
+	--color-info:         #1D4ED8;
+	--color-info-bg:      #DBEAFE;
+	--color-success-dark: #15803D;
+	--color-success-bg:   #DCFCE7;
+	--color-muted:        #4B5563;
+	--color-muted-bg:     #E5E7EB;
+	--color-neutral:      #6B7280;
+	--color-neutral-bg:   #F3F4F6;
+	--color-violet:       #6D28D9;
+	--color-violet-bg:    #EDE9FE;
+
+	/* Sub colors */
+	--color-sub-shade1: #8C8A98;
+	--gray-25: #F2F6F8;
+	--gray-50:  #E5ECEF;
+	--gray-100: #EAEAEA;
+	--gray-200: #DCDCDC;
+	--gray-400: #C0C7D2;
+	--gray-500: #6B7280; 
+	--gray-600: #A7A7A7;
+	--gray-700: #667780;
+	--gray-750: #696A78;
+	--gray-950: #15141A;
+
+	/* Button paddings */
+	--btn-padding-xs: 4px 10px;
+	--btn-padding-sm: 8px 14px;
+	--btn-padding-md: 10px 18px; /* базовый */
+	--btn-padding-lg: 14px 22px;
+	--btn-padding-xl: 18px 26px;
+
+	/* Button radius */
+	--btn-radius: 12px;
+
+	/* Button font sizes */
+	--btn-font-xs: 0.75rem;
+	--btn-font-sm: 0.875rem;
+	--btn-font-md: 1rem;
+	--btn-font-lg: 1.125rem;
+	--btn-font-xl: 1.25rem;
+
+	--radius-base: 8px;
+	--color-sidebar-bg: #1C1B22;
+	/* ======================
+			Z index
+	========================= */
+}
+
+/* [data-theme="dark"] {
+  --color-bg: #191A20;
+  --color-text: #F8F8FA;
+  --color-primary: #8893BD;
+} */
+
+
+body{
+	background-color: var(--color-sidebar-bg);
+	overflow-x: hidden;
+	scroll-behavior: smooth;
+}
+
+h1 {
+	font-size: 2.25rem; /* ~36px */
+	line-height: 125%;
+}
+
+h2 {
+	font-size: 2rem; /* ~30px */
+	line-height: 145%;
+}
+
+h3 {
+	font-size: 1.625rem; /* ~24px */
+	line-height: 145%;
+}
+
+h4 {
+	font-size: 1.25rem; /* ~20px */
+	line-height: 150%;
+}
+
+h5 {
+	font-size: 1rem; /* ~16px */
+	line-height: 125%;
+}
+
+h6 {
+	font-size: 0.875rem; /* ~14px */
+	line-height: 150%;
+}
+
+a{
+	color: var(--color-primary);
+}
+
+.sub-text {
+	color: var(--gray-750);
+}
+
+.sub-text--500{
+	color: var(--gray-500);
+}
+
+.sub-text--600 {
+	color: var(--gray-600);
+}
+
+.content-block{
+	overflow: auto !important;
+	flex-grow: 1 !important;
+	min-height: unset !important;
+}
+
+input, button, input::placeholder { font-size: var(--font-size-base); }
+
+.sub-shade-1{
+	color: var(--color-sub-shade1);
+}
+
+
+.btn-xs {
+	padding: var(--btn-padding-xs);
+	font-size: var(--btn-font-xs);
+}
+
+.btn-sm {
+	padding: var(--btn-padding-sm);
+	font-size: var(--btn-font-sm);
+}
+
+.btn-md {
+	padding: var(--btn-padding-md);
+	font-size: var(--btn-font-md);
+}
+
+.btn-lg {
+	padding: var(--btn-padding-lg);
+	font-size: var(--btn-font-lg);
+}
+
+.btn-xl {
+	padding: var(--btn-padding-xl);
+	font-size: var(--btn-font-xl);
+}
+
+.btn-cl-white{
+	color: var(--color-white);
+	transition: all .3s;
+	border-color: unset;
+}
+
+.btn-cl-white:hover{
+	opacity: .65;
+}
+
+.btn-outline {
+	border: 1px solid var(--color-primary);
+	color: var(--color-primary);
+	background-color: transparent;
+}
+
+.btn-outline:hover {
+	background-color: var(--color-primary-muted);
+	color: var(--color-white);
+	border-color: var(--color-primary-muted);
+}
+
+.btn-outline-secondary {
+	border: 1px solid var(--gray-500);
+	color: var(--gray-700);
+}
+
+.btn-outline-secondary:hover {
+	background-color: var(--gray-100);
+	color: var(--gray-950);
+	border-color: var(--gray-700);
+}
+
+.btn-primary {
+	background-color: var(--color-primary);
+	color: var(--color-white);
+	border: 1px solid var(--color-primary);
+}
+
+.btn-primary:hover {
+	background-color: unset;
+	/* border-color: var(--color-secondary); */
+	color: var(--color-primary);
+}
+
+.btn-primary-accent {
+	background-color: var(--color-primary-accent);
+	color: var(--color-white);
+	border: 1px solid var(--color-primary-accent);
+}
+
+.btn-primary-accent:hover {
+	background-color: unset;
+	/* border-color: var(--color-secondary); */
+	color: var(--color-primary-accent);
+}
+
+
+/* :is(h1, h2, h3, h4, h5, h6){ color: var(--color-background); } */
+
+.container{
+	padding: 0 16px;
+	margin: 0 auto;
+	width: 100%;
+}
+
+.main{
+	margin: 0 auto;
+	width: 100%;
+	position: relative;
+	overflow-x: hidden;
+}
+
+.brand-tabs{
+	--active-bg: var(--color-brand-dark);
+}
+
+.small-tabs{
+	--font-size: .875rem;
+	--item-padding: 8px 18px;
+}
+
+:is(
+	.container
+){
+	max-width: 1440px;
+}
+
+/* ============================================== 
+				Butoons styles 
+   ============================================== 
+*/
+
+button{
+	font-weight: 500;
+	padding: 12px 16px;
+	border-radius: 12px;
+	/* font-size: 1rem; */
+	border: 1px solid var(--color-secondary);
+	color: var(--color-secondary);
+	text-align: center;
+	width: max-content;
+}
+
+/* =================================
+			Global style
+=================================== */
+
+.container-padding{
+	padding: 18px 48px;
+}
+
+.prose p {
+  color: var(--black); /* или твой основной цвет текста */
+}
+
+.prose time,
+.prose span {
+  color: var(--gray-700); /* или твой суб-цвет */
+}
+
+
+/* =================================
+			Animations
+=================================== */
+
+/* we will explain what these classes do next! */
+.v-enter-active,
+.v-leave-active {
+	transition: opacity 0.35s ease;
+}
+
+.v-enter-from,
+.v-leave-to {
+	opacity: 0;
+}
+
+/* transition: enter */
+.slide-up-enter-from,
+.slide-up-leave-to {
+	transform: translateY(100%);
+}
+
+.slide-up-enter-active,
+.slide-up-leave-active {
+	transition: transform 0.35s ease;
+}
+
+.slide-up-enter-to,
+.slide-up-leave-from {
+	transform: translateY(0%);
+}
+
+.list-enter-active,
+.list-leave-active {
+	transition: all 0.5s ease;
+}
+
+.list-enter-from,
+.list-leave-to {
+	opacity: 0;
+	transform: translateY(30px);
+}

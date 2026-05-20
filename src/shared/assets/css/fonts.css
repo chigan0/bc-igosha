@@ -1,0 +1,38 @@
+@font-face {
+	font-family: 'Inter';
+	src: url('../fonts/Inter-VariableFont_opsz,wght.ttf') format('truetype');
+	font-weight: 100 900;
+	font-style: normal;
+	font-display: swap;
+}
+  
+@font-face {
+	font-family: 'Inter';
+	src: url('../fonts/Inter-Italic-VariableFont_opsz,wght.ttf') format('truetype');
+	font-weight: 100 900;
+	font-style: italic;
+	font-display: swap;
+}
+  
+
+@font-face {
+	font-family: 'Nunito';
+	src: url('../fonts/Nunito-VariableFont_wght.ttf') format('truetype');
+	font-weight: 100 900; /* диапазон весов variable font */
+	font-style: normal;
+}
+
+@font-face {
+	font-family: 'Nunito';
+	src: url('../fonts/Nunito-Italic-VariableFont_wght.ttf') format('truetype');
+	font-weight: 100 900;
+	font-style: italic;
+}
+
+@font-face {
+  font-family: 'Manrope';
+  src: url('../fonts/Manrope-VariableFont_wght.ttf') format('truetype');
+  font-weight: 400 900; /* Manrope поддерживает от ExtraLight до ExtraBold */
+  font-style: normal;
+  font-display: swap;
+}

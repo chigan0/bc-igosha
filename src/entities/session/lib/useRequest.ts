@@ -1,0 +1,81 @@
+import { ref, type Ref } from "vue";
+import { usePermissions } from "./usePermissions";
+import { useUserStore } from "../model/user.store";
+import { until } from "@/shared/lib/until";
+
+export interface RequestError {
+	status: number | null;
+	message: string;
+	raw: unknown;
+}
+
+export interface RequestOptions {
+	permission?: string | string[];
+	onError?: (error: RequestError) => void;
+}
+
+export function useRequest() {
+	const userStore = useUserStore();
+	const { can, canAll } = usePermissions();
+
+	const error = ref<string | null>(null);
+	const errorStatus = ref<number | null>(null);
+
+	const clearError = () => {
+		error.value = null;
+		errorStatus.value = null;
+	};
+
+	const handleError = (err: any, onError?: (error: RequestError) => void): RequestError => {
+		const reqError: RequestError = {
+			status: err.response?.status ?? null,
+			message: err.response?.data?.detail ?? err.message ?? 'Неизвестная ошибка',
+			raw: err,
+		};
+
+		error.value = reqError.message;
+		errorStatus.value = reqError.status;
+
+		if (onError) onError(reqError);
+
+		return reqError;
+	};
+
+	const checkPermission = (permission?: string | string[]): boolean => {
+		if (!permission || (Array.isArray(permission) && !permission.length)) return true;
+		if (Array.isArray(permission)) return canAll(...permission);
+		return can(permission);
+	};
+
+	const request = async <R>(
+		pendingRef: Ref<boolean>,
+		fn: () => Promise<R>,
+		fallback: R,
+		options?: RequestOptions,
+	): Promise<R> => {
+		await until(() => !userStore.pending);
+		if (!checkPermission(options?.permission)) return fallback;
+
+		pendingRef.value = true;
+		clearError();
+
+		try {
+			return await fn();
+		}
+		catch (err: any) {
+			handleError(err, options?.onError);
+			return fallback;
+		}
+		finally {
+			pendingRef.value = false;
+		}
+	};
+
+	return {
+		error,
+		errorStatus,
+		clearError,
+		request,
+		checkPermission,
+	};
+}
