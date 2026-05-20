@@ -1,8 +1,6 @@
-# bc-embedded — Core Dashboard
+# bc-igosha — Core Dashboard
 
-Базовый шаблон дашборда для всех проектов. Содержит авторизацию, лейаут, shared-утилиты и UI-библиотеку. Проекты подключают его как git submodule и наследуют конфигурацию.
-
-**Главная идея:** один раз настроил — все проекты обновляются через `git submodule update --remote`.
+Базовый шаблон дашборда для проектов. Содержит авторизацию, лейаут, роутинг, shared-утилиты и UI-библиотеку. Подключается как git submodule.
 
 ---
 
@@ -13,42 +11,25 @@ src/
 ├── app/
 │   ├── layouts/          # дефолтный лейаут (сайдбар + шапка)
 │   ├── router/           # createCoreRouter() — фабрика роутера с auth guard
-│   └── i18n/             # настройка vue-i18n (ru / kk)
+│   └── i18n/             # vue-i18n (ru / kk)
 ├── entities/session/     # авторизация: auth store, user store, permissions
 ├── features/
 │   ├── auth/             # useAuthService
 │   └── crud/             # useCrud, useFilters, useSchemaForm
 ├── shared/
-│   ├── api/              # axios инстанции (api, apiAuth)
-│   ├── config/           # app, auth, api конфиги
-│   ├── lib/              # утилиты: useApi, useLocale, useClickOutside и др.
-│   ├── types/            # общие TypeScript типы
-│   ├── ui/               # generic компоненты: StatCard, UserCard, Sticker и др.
-│   └── assets/           # шрифты, иконки, стили
+│   ├── config/           # app, auth, api, sidebar конфиги (мутируются через bootstrap)
+│   ├── lib/              # утилиты
+│   ├── types/            # TypeScript типы
+│   ├── ui/               # shared компоненты
+│   └── assets/           # шрифты, стили
 ├── pages/
-│   ├── NotFound.vue      # 404
-│   └── ServiceUnavailable.vue # 503
-├── bootstrap.ts          # фабрика bootstrap() — точка входа для проектов
-└── main.ts               # standalone запуск для разработки core
+│   ├── NotFound.vue
+│   └── ServiceUnavailable.vue
+└── bootstrap.ts          # точка входа
+aliases.ts                # vite-алиасы для подключения в родителе
 packages/
-└── bc-vue-ui/            # внутренняя UI-библиотека
+└── bc-vue-ui/            # UI-библиотека (submodule)
 ```
-
----
-
-## Стек
-
-| Инструмент | Версия | Назначение |
-|---|---|---|
-| Vue | 3.5 | UI-фреймворк |
-| TypeScript | 5.8 | типизация |
-| Vite | 7 | сборка |
-| Vue Router | 4.5 | маршрутизация |
-| Pinia | 3 | состояние |
-| vue-i18n | 11 | локализация (ru / kk) |
-| axios | 1.11 | HTTP-клиент |
-| @heroicons/vue | 2.2 | иконки |
-| @bibizyanki/bc-vue-ui | local | внутренняя UI-библиотека |
 
 ---
 
@@ -57,73 +38,90 @@ packages/
 ### 1. Добавить как submodule
 
 ```bash
-git submodule add git@github.com:chigan0/bc-igosha.git core-board
-git submodule update --init
+git submodule add git@github.com:chigan0/bc-igosha.git bc-embedded
+git submodule update --init --recursive
 ```
 
-### 2. vite.config.ts проекта
+`--recursive` подтянет `bc-vue-ui` внутри bc-embedded.
+
+### 2. package.json — workspaces
+
+Добавить в корневой `package.json`:
+
+```json
+{
+  "workspaces": ["bc-embedded"]
+}
+```
+
+Это объединит зависимости bc-embedded с корневыми в один `node_modules`.
+
+Также добавить в `dependencies` всё из `peerDependencies` bc-embedded:
+
+```json
+"dependencies": {
+  "@heroicons/vue": "^2.2.0",
+  "axios": "^1.11.0",
+  "pinia": "^3.0.3",
+  "vue": "^3.5.0",
+  "vue-i18n": "^11.3.0",
+  "vue-router": "^4.5.0"
+}
+```
+
+Затем:
+
+```bash
+npm install
+```
+
+### 3. vite.config.ts
 
 ```ts
-import { fileURLToPath, URL } from 'node:url'
-import { createCoreViteConfig } from './core-board/vite.config'
+import { defineConfig } from 'vite'
+import vue from '@vitejs/plugin-vue'
+import { aliases } from './bc-embedded/aliases'
 
-export default createCoreViteConfig({
+export default defineConfig({
+  plugins: [vue()],
   resolve: {
-    alias: {
-      '@': fileURLToPath(new URL('./src', import.meta.url)),
-    },
+    alias: aliases,
   },
 })
 ```
 
-`@core` алиас уже настроен внутри `createCoreViteConfig` и указывает на `core-board/src`.
+`aliases` из bc-embedded задаёт `@core` → `bc-embedded/src` и `@bibizyanki/bc-vue-ui`.
 
-### 3. tsconfig.app.json проекта
+### 4. tsconfig.app.json
 
 ```json
 {
   "extends": "@vue/tsconfig/tsconfig.dom.json",
-  "include": ["env.d.ts", "src/**/*", "src/**/*.vue"],
+  "include": [
+    "env.d.ts",
+    "src/**/*",
+    "src/**/*.vue",
+    "bc-embedded/src/**/*",
+    "bc-embedded/src/**/*.vue",
+    "bc-embedded/packages/bc-vue-ui/**/*",
+    "bc-embedded/packages/bc-vue-ui/**/*.vue"
+  ],
   "compilerOptions": {
     "paths": {
-      "@/*": ["./src/*"],
-      "@core/*": ["./core-board/src/*"],
-      "@bibizyanki/bc-vue-ui": ["./core-board/packages/bc-vue-ui/index.ts"],
-      "@bibizyanki/bc-vue-ui/*": ["./core-board/packages/bc-vue-ui/*"]
+      "@core/*": ["./bc-embedded/src/*"],
+      "@bibizyanki/bc-vue-ui": ["./bc-embedded/packages/bc-vue-ui/index.ts"],
+      "@bibizyanki/bc-vue-ui/*": ["./bc-embedded/packages/bc-vue-ui/*"]
     }
   }
 }
 ```
 
-### 4. src/main.ts проекта
+### 5. .env
 
-```ts
-import { bootstrap } from '@core/bootstrap'
-import routes from './app/router'
-
-bootstrap({ routes, defaultRedirect: '/home' })
-```
-
-### 5. src/app/router/index.ts проекта
-
-```ts
-import type { RouteRecordRaw } from 'vue-router'
-import HomeIndex from '@/pages/home/HomeIndex.vue'
-
-const routes: RouteRecordRaw[] = [
-  { path: '/home', component: HomeIndex },
-  // ... свои маршруты
-]
-
-export default routes
-```
-
-### 6. .env проекта
-
-Скопировать `.env.development` из `core-board/` и заполнить своими значениями:
+Скопировать `bc-embedded/env.example` в `.env.development`:
 
 ```bash
-cp core-board/.env.development .env.development
+cp bc-embedded/env.example .env.development
 ```
 
 | Переменная | Описание |
@@ -132,7 +130,43 @@ cp core-board/.env.development .env.development
 | `VITE_AUTH_BASE_URL` | URL сервиса аутентификации |
 | `VITE_AUTH_LOGIN_URL` | Страница логина |
 | `VITE_PROFILE_URL` | Страница профиля |
-| `VITE_MEDIA_BASE_URL` | URL медиафайлов (опционально) |
+
+### 6. src/main.ts
+
+```ts
+import { bootstrap } from '@core/bootstrap'
+import { HomeIcon } from '@heroicons/vue/24/outline'
+import routes from './app/router'
+
+bootstrap({
+  routes,
+  defaultRedirect: '/home',
+  app: {
+    name: 'Название проекта',
+    brand: 'project-brand',
+  },
+  sidebarSections: [
+    {
+      items: [
+        { title: 'Главная', icon: HomeIcon, to: '/home' },
+      ],
+    },
+  ],
+})
+```
+
+### 7. src/app/router/index.ts
+
+```ts
+import type { RouteRecordRaw } from 'vue-router'
+import Home from '../../../pages/Home.vue'
+
+const routes: RouteRecordRaw[] = [
+  { path: '/home', name: 'Home', component: Home },
+]
+
+export default routes
+```
 
 ---
 
@@ -140,30 +174,33 @@ cp core-board/.env.development .env.development
 
 ```ts
 bootstrap({
-  routes: RouteRecordRaw[]     // маршруты проекта (обязательно)
-  defaultRedirect?: string      // куда редиректить с / (default: '/')
-  plugins?: Plugin[]            // дополнительные Vue плагины
+  routes: RouteRecordRaw[]        // маршруты проекта (обязательно)
+  app: {                          // конфиг приложения (обязательно)
+    name: string                  // название — отображается в сайдбаре, логине
+    brand: string                 // идентификатор бренда
+  }
+  sidebarSections: SidebarSection[] // пункты сайдбара (обязательно)
+  defaultRedirect?: string        // куда редиректить с '/' (default: '/')
+  apiPaths?: Record<string, string> // расширение API_PATHS (опционально)
+  plugins?: Plugin[]              // дополнительные Vue плагины (опционально)
 })
 ```
 
-`bootstrap` сам подключает: pinia, router, i18n, bc-vue-ui, директиву `v-can`.
+Если `app` или `sidebarSections` не переданы — выбросит ошибку до маунта приложения.
+
+`bootstrap` автоматически подключает: pinia, router, i18n, bc-vue-ui, директиву `v-can`.
 
 ---
 
-## createCoreRouter() — API
+## Доступ к конфигу из любого места
 
-Если нужен роутер отдельно (без bootstrap):
+После вызова `bootstrap()` конфиги доступны через прямой импорт:
 
 ```ts
-import { createCoreRouter } from '@core/app/router'
-
-const router = createCoreRouter(projectRoutes, '/home')
+import { APP } from '@core/shared/config'        // APP.name, APP.brand
+import { API_PATHS } from '@core/shared/config'   // API_PATHS.ping, API_PATHS.me + свои
+import { sidebarConfig } from '@core/shared/config'
 ```
-
-Core добавляет автоматически:
-- Auth guard (`beforeEach`) — редирект на логин если нет токена
-- `/service-unavailable` — страница ошибки сервиса
-- `/:pathMatch(.*)*` — 404
 
 ---
 
@@ -172,21 +209,16 @@ Core добавляет автоматически:
 SSO через внешний сервис на базе JWT.
 
 **Поток:**
-1. `router.beforeEach` вызывает `useAuthStore().initAuth()`
-2. `initAuth` ищет токен: память → `localStorage` → пробует refresh через cookie
-3. Нет токена — редирект на `VITE_AUTH_LOGIN_URL?next=...`
-4. После логина токен сохраняется через `handleNewToken()`
-5. Токен автообновляется за 10 секунд до истечения
-6. Синхронизация между вкладками через `storage` event
+1. `router.beforeEach` → `useAuthStore().initAuth()`
+2. `initAuth` ищет токен: память → `localStorage` → refresh через cookie
+3. Нет токена → редирект на `VITE_AUTH_LOGIN_URL?next=...`
+4. Токен автообновляется за 10 секунд до истечения
+5. Синхронизация между вкладками через `storage` event
 
-**При 401:** axios перехватывает, ставит очередь, делает refresh, повторяет запросы.
+При 401: axios перехватывает, ставит очередь, делает refresh, повторяет запросы.
 
 ```ts
-// Использование в проекте
 import { useAuthStore, useUserStore } from '@core/entities/session'
-
-const authStore = useAuthStore()
-const userStore = useUserStore()
 ```
 
 ---
@@ -200,29 +232,10 @@ const { can, canAny, canAll } = usePermissions()
 
 can('counterparties:create')
 canAny(['roles:edit', 'users:edit'])
-canAll(['counterparties:edit', 'counterparties:delete'])
 ```
 
 ```html
-<!-- В шаблоне -->
 <bc-btn v-can="'counterparties:delete'">Удалить</bc-btn>
-<bc-btn v-can.any="['roles:edit', 'users:edit']">...</bc-btn>
-```
-
----
-
-## useApi
-
-```ts
-import { useApi } from '@core/shared/lib/useEntityAction'
-import { apiAuth } from '@core/entities/session'
-
-const { execute, pending, isError } = useApi<ResponseType>()
-
-const result = await execute(async () => {
-  const { data } = await apiAuth.get('/my-endpoint/')
-  return data
-})
 ```
 
 ---
@@ -241,48 +254,10 @@ const { rows, fetchAll, createItem, updateItem, deleteItem, fetchPending } =
 
 ---
 
-## Сайдбар
-
-Настраивается в проекте через `src/shared/config/sidebar.config.ts`:
-
-```ts
-import type { SidebarSection } from '@core/shared'
-import { HomeIcon } from '@heroicons/vue/24/outline'
-
-export const sidebarConfig: SidebarSection[] = [
-  {
-    items: [
-      { get title() { return 'Главная' }, icon: HomeIcon, to: '/home' },
-    ],
-  },
-]
-```
-
-Подключается через `defaultLayout` из core — передаётся автоматически если лежит по пути `@/shared/config/sidebar.config.ts`.
-
----
-
-## Обновление core в проекте
+## Обновление core
 
 ```bash
-git submodule update --remote core-board
+git submodule update --remote bc-embedded
 ```
 
-Если core поменял интерфейс — TypeScript сразу покажет ошибки где нужно обновить вызовы в проекте.
-
----
-
-## Разработка самого core
-
-```bash
-cd core-board
-npm install
-npm run dev
-```
-
-`main.ts` запускает core без проектных маршрутов — для проверки авторизации, лейаута, shared компонентов.
-
-```bash
-npm run build       # сборка
-npm run type-check  # проверка типов
-```
+TypeScript сразу покажет ошибки если core поменял интерфейс.
