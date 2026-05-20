@@ -1,8 +1,8 @@
 <script setup lang="ts">
 	import { onMounted, onBeforeUnmount, ref, provide } from 'vue';
-	import { EElemSize } from '@/shared';
-	import { LogoBlock, TheToTopButton, BcAlertContainer } from '@/shared/ui';
-	import { APP, SIDEBAR } from '@/shared/config';
+	import { EElemSize } from '@core/shared';
+	import { LogoBlock, TheToTopButton, BcAlertContainer } from '@core/shared/ui';
+	import { APP, SIDEBAR } from '@core/shared/config';
 	import SidebarNav from './components/SidebarNav.vue';
 	import SidebarUser from './components/SidebarUser.vue';
 

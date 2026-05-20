@@ -1,6 +1,6 @@
 import { ref, type Ref } from 'vue';
-import { apiAuth } from '@/entities/session';
-import type { FiltersSchema, AsyncSelectFilter, SelectFilter, InputFilter, NormalizedFilters } from '@/shared/types';
+import { apiAuth } from '@core/entities/session';
+import type { FiltersSchema, AsyncSelectFilter, SelectFilter, InputFilter, NormalizedFilters } from '@core/shared/types';
 
 interface UseFiltersResult {
 	filters: Ref<NormalizedFilters>;

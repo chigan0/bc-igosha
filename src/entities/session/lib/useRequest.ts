@@ -1,7 +1,7 @@
 import { ref, type Ref } from "vue";
 import { usePermissions } from "./usePermissions";
 import { useUserStore } from "../model/user.store";
-import { until } from "@/shared/lib/until";
+import { until } from "@core/shared/lib/until";
 
 export interface RequestError {
 	status: number | null;

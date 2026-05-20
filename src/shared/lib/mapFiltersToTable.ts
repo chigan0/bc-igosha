@@ -1,4 +1,4 @@
-import type { NormalizedFilters } from '@/shared/types';
+import type { NormalizedFilters } from '@core/shared/types';
 import type { TableFilters } from '@bibizyanki/bc-vue-ui';
 
 export function mapFiltersToTable(

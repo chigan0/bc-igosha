@@ -1,5 +1,5 @@
-import { ru as sharedRu } from '@/shared/i18n'
-import { ru as configRu } from '@/shared/config/i18n'
+import { ru as sharedRu } from '@core/shared/i18n'
+import { ru as configRu } from '@core/shared/config/i18n'
 
 export default {
 	common: {

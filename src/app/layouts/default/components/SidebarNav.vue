@@ -1,8 +1,8 @@
 <script setup lang="ts">
 	import { computed } from 'vue';
 	import SidebarSectionItem from './SidebarSectionItem.vue';
-	import { sidebarConfig } from '@/shared/config';
-	import { usePermissions } from '@/entities/session';
+	import { sidebarConfig } from '@core/shared/config';
+	import { usePermissions } from '@core/entities/session';
 
 	const { can } = usePermissions();
 

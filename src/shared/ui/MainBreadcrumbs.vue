@@ -1,10 +1,11 @@
 <script setup lang="ts">
-	import { computed, ref } from 'vue';
+	import { computed } from 'vue';
 	import { useRoute } from 'vue-router';
-	
-	import { sidebarConfig } from '@/shared/config';
+
+	import { sidebarConfig } from '@core/shared/config';
 	import { ChevronRightIcon } from '@heroicons/vue/16/solid';
 	import { BcScrollObserver, Skeleton } from '@bibizyanki/bc-vue-ui';
+
 	const props = withDefaults(defineProps<{
 		title?: string | null;
 		description?: string | null; 

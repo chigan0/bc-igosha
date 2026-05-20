@@ -1,13 +1,14 @@
 export const decodeTokenPayload = (token: string) => {
 	try {
-		const [, payload] = token.split('.')
+		const payload = token.split('.')[1]
+		if (!payload) return null
 		const decodedPayload = atob(payload.replace(/-/g, '+').replace(/_/g, '/'))
 		return JSON.parse(decodedPayload)
 	} catch (e) {
 		console.error('Ошибка при парсинге токена', e)
 		return null
 	}
-}
+} 
 
 export const getTokenRefreshDelay = (token: string, bufferSeconds = 10): number | null => {
 	const payload = decodeTokenPayload(token)

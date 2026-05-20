@@ -3,11 +3,10 @@
 	import { useI18n } from 'vue-i18n';
 	import { BcBtn, BcTooltip } from "@bibizyanki/bc-vue-ui"
 	import { UserCircleIcon, ArrowRightStartOnRectangleIcon, UserIcon } from '@heroicons/vue/24/outline';
-	import { BcDotsBtn, BcTabs } from '@/shared/ui';
-	import { useClickOutside, useLocale, mediaUrl, formatUserName } from '@/shared';
-	import { useAuthStore, toLogin } from '@/entities/session';
-	import { useUserStore } from '@/entities/session';
-	import { AUTH } from '@/shared/config';
+	import { BcDotsBtn, BcTabs } from '@core/shared/ui';
+	import { useClickOutside, useLocale, mediaUrl, formatUserName } from '@core/shared';
+	import { useAuthStore, toLogin } from '@core/entities/session';
+	import { useUserStore } from '@core/entities/session';
 
 	const { t } = useI18n();
 

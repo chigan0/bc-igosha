@@ -1,4 +1,4 @@
-import i18n from '@/shared/lib/i18n'
+import i18n from '@core/shared/lib/i18n'
 import ru from './locales/ru'
 import kk from './locales/kk'
 

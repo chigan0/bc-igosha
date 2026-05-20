@@ -1,10 +1,10 @@
 import { defineStore } from 'pinia';
 import axios from 'axios';
 import apiAuth from '../api/apiAuth';
-import type { UserState } from '@/shared/types/accounts.type';
-import { AUTH, API_PATHS } from '@/shared/config';
+import type { UserState } from '@core/shared/types/accounts.type';
+import { AUTH, API_PATHS } from '@core/shared/config';
 import { useAuthStore } from './auth.store';
-import i18n from '@/shared/lib/i18n';
+import i18n from '@core/shared/lib/i18n';
 
 export const useUserStore = defineStore('user', {
 	state: (): UserState => ({

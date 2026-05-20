@@ -1,5 +1,5 @@
 import { ref, computed, type Ref } from "vue";
-import { apiAuth, useRequest, type RequestError } from "@/entities/session";
+import { apiAuth, useRequest, type RequestError } from "@core/entities/session";
 
 // ===== Types =====
 

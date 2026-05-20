@@ -1,5 +1,5 @@
-import { kk as sharedKk } from '@/shared/i18n'
-import { kk as configKk } from '@/shared/config/i18n'
+import { kk as sharedKk } from '@core/shared/i18n'
+import { kk as configKk } from '@core/shared/config/i18n'
 
 export default {
 	common: {

@@ -1,8 +1,8 @@
 import { defineStore } from 'pinia';
 import axios, { AxiosError } from 'axios';
-import type { AuthState } from '@/shared/types/accounts.type';
-import { isTokenValid, getTokenRefreshDelay } from '@/shared';
-import { AUTH, APP } from '@/shared/config';
+import type { AuthState } from '@core/shared/types/accounts.type';
+import { isTokenValid, getTokenRefreshDelay } from '@core/shared';
+import { AUTH, APP } from '@core/shared/config';
 
 let refreshTimer: ReturnType<typeof setTimeout> | null = null;
 export const toLogin = (to: string | null = null ) => {

@@ -1,8 +1,8 @@
 <script setup lang="ts">
 	import { useI18n } from 'vue-i18n';
 	import { BcBtn } from '@bibizyanki/bc-vue-ui';
-	import { toLogin } from '@/entities/session';
-	import { APP, AUTH } from '@/shared/config';
+	import { toLogin } from '@core/entities/session';
+	import { APP, AUTH } from '@core/shared/config';
 
 	const { t } = useI18n();
 </script>

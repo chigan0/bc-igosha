@@ -1,7 +1,7 @@
 <script setup lang="ts">
 	import { inject, ref, type Ref } from 'vue';
 	import { BcTooltip } from '@bibizyanki/bc-vue-ui';
-	import type { SidebarItem } from '@/shared';
+	import type { SidebarItem } from '@core/shared';
 
 	type sidebarProps = Pick<SidebarItem, "title" | "icon" | "to">;
 	const props = withDefaults(defineProps<sidebarProps>(), {});

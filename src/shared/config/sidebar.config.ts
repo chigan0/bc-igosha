@@ -1,5 +1,4 @@
-import type { SidebarSection } from '@/shared';
-import i18n from '@/shared/lib/i18n';
+import type { SidebarSection } from '@core/shared';
 
 export const SIDEBAR = {
 	defaultWidth: "280px",
@@ -19,32 +18,4 @@ export const SIDEBAR = {
 	},
 } as const;
 
-import {
-	HomeIcon,
-	BeakerIcon,
-	ChatBubbleLeftRightIcon,
-} from '@heroicons/vue/24/outline';
-
-const t = i18n.global.t;
-
-export const sidebarConfig: SidebarSection[] = [
-	{
-		items: [
-			{
-				get title() { return t('shared.sidebarHome') },
-				icon: HomeIcon,
-				to: '/home',
-			},
-		],
-	},
-
-	{
-		items: [
-			{
-				get title() { return t('shared.sidebarChat') },
-				icon: ChatBubbleLeftRightIcon,
-				to: '/chat',
-			},
-		],
-	},
-];
+export const sidebarConfig: SidebarSection[] = [];

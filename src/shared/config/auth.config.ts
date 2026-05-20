@@ -1,9 +1,9 @@
-import i18n from '@/shared/lib/i18n';
+import i18n from '@core/shared/lib/i18n';
 
 const t = i18n.global.t;
 
 export const AUTH_PAGE = {
-	decoreImage: new URL('@/shared/assets/img/decore.svg', import.meta.url).href,
+	decoreImage: new URL('@core/shared/assets/img/decore.svg', import.meta.url).href,
 	get decoreText() { return t('config.authDecoreText') },
 };
 

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 	import { useI18n } from 'vue-i18n';
-	import { APP } from '@/shared/config';
+	import { APP } from '@core/shared/config';
 
 	const { t } = useI18n();
 </script>

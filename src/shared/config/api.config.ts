@@ -1,4 +1,4 @@
-export const API_PATHS = {
-	ping: 				   "ping/",
-	me: 				   "accounts/me/",
-} as const;
+export const API_PATHS: Record<string, string> = {
+	ping: "ping/",
+	me:   "accounts/me/",
+};

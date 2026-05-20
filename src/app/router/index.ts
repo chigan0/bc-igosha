@@ -1,8 +1,8 @@
 import { createRouter as vueCreateRouter, createWebHistory, type RouteRecordRaw } from 'vue-router';
-import { defaultLayout } from '@/app/layouts';
-import { useAuthStore, toLogin } from '@/entities/session';
-import NotFound from '@/pages/NotFound.vue';
-import ServiceUnavailable from '@/pages/ServiceUnavailable.vue';
+import { defaultLayout } from '@core/app/layouts';
+import { useAuthStore, toLogin } from '@core/entities/session';
+import NotFound from '@core/pages/NotFound.vue';
+import ServiceUnavailable from '@core/pages/ServiceUnavailable.vue';
 
 export function createCoreRouter(projectRoutes: RouteRecordRaw[], defaultRedirect = '/') {
 	const router = vueCreateRouter({

@@ -1,5 +1,5 @@
 import { ref, type Ref } from 'vue';
-import { apiAuth } from '@/entities/session';
+import { apiAuth } from '@core/entities/session';
 import { parseSchemaToFields, extractSources, type RequestSchema, type FormField } from '@bibizyanki/bc-vue-ui';
 
 export function useSchemaForm(apiPath: string, method: 'POST' | 'PUT' | 'PATCH' = 'POST') {

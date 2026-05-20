@@ -1,7 +1,7 @@
 <script setup lang="ts">
 	import { computed } from 'vue';
-	import { EElemSize } from '@/shared';
-	import { APP } from '@/shared/config';
+	import { EElemSize } from '@core/shared';
+	import { APP } from '@core/shared/config';
 
 	const props = withDefaults(defineProps<{
 		subTitle?: boolean,

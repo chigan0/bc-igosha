@@ -1,5 +1,5 @@
-import { useAuthStore } from '@/entities/session';
-import { useUserStore } from '@/entities/session';
+import { useAuthStore } from '@core/entities/session';
+import { useUserStore } from '@core/entities/session';
 
 export function useAuthService() {
 	const authStore = useAuthStore();

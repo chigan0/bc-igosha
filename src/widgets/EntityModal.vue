@@ -3,7 +3,7 @@
 	import { useI18n } from 'vue-i18n';
 	import { BcBtn } from '@bibizyanki/bc-vue-ui';
 	import { Modal, type ModalExpose } from '@bibizyanki/bc-vue-ui';
-	import { useEntityAction } from '@/shared';
+	import { useEntityAction } from '@core/shared';
 	import type { EntityModalProps, EntityModalExpose, EntityModalEmit } from './types';
 
 	const { t } = useI18n();
