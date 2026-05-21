@@ -54,21 +54,6 @@ git submodule update --init --recursive
 }
 ```
 
-Это объединит зависимости bc-igosha с корневыми в один `node_modules`.
-
-Также добавить в `dependencies` всё из `peerDependencies` bc-igosha:
-
-```json
-"dependencies": {
-  "@heroicons/vue": "^2.2.0",
-  "axios": "^1.11.0",
-  "pinia": "^3.0.3",
-  "vue": "^3.5.0",
-  "vue-i18n": "^11.3.0",
-  "vue-router": "^4.5.0"
-}
-```
-
 Затем:
 
 ```bash

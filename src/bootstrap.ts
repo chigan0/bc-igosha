@@ -4,9 +4,9 @@ import "@core/shared/assets/css/fonts.css";
 import "@core/shared/assets/css/style.css";
 import "@core/shared/assets/css/responsive.css";
 
-import { createApp, type Plugin } from 'vue';
+import { createApp, type App as VueApp, type Plugin } from 'vue';
 import { createPinia } from 'pinia';
-import type { RouteRecordRaw } from 'vue-router';
+import { type Router, type RouteRecordRaw } from 'vue-router';
 
 import App from './App.vue';
 import i18n from './app/i18n';
@@ -25,6 +25,8 @@ interface BootstrapOptions {
 	app: AppConfig
 	apiPaths?: Record<string, string>
 	sidebarSections: SidebarSection[]
+	setupRouter?: (router: Router) => void
+	setupApp?: (app: VueApp) => void
 }
 
 export function bootstrap(options: BootstrapOptions) {
@@ -48,6 +50,8 @@ export function bootstrap(options: BootstrapOptions) {
 	app.directive('can', vCan);
 
 	options.plugins?.forEach(p => app.use(p));
+	options.setupRouter?.(router);
+	options.setupApp?.(app);
 
 	app.mount('#bc');
 	return app;

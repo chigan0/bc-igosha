@@ -1,5 +1,6 @@
 <script setup lang="ts">
 	import { onMounted, onBeforeUnmount, ref, provide } from 'vue';
+	import { useRoute } from 'vue-router';
 	import { EElemSize } from '@core/shared';
 	import { LogoBlock, TheToTopButton, BcAlertContainer } from '@core/shared/ui';
 	import { APP, SIDEBAR } from '@core/shared/config';
@@ -14,6 +15,7 @@
 	const toTopState = ref(false);
 	const scrollPercentState = ref(0);
 
+	const route = useRoute();
 	const miniSidebarState = ref<boolean>(localStorage.getItem(SIDEBAR.localStorageKey) === 'true');
 
 	provide('sidebarMini', miniSidebarState);
@@ -100,8 +102,8 @@
         @scroll-to-top="scrollToTop"
     />
 
-	<div class="layout flex" ref="layoutRef">
-		<aside class="sidebar flex-col" :class="{'sidebar-min': miniSidebarState}" :style="sidebarCssVars">
+	<div class="layout flex" ref="layoutRef" :class="{ 'no-sidebar': route.meta.noSidebar }">
+		<aside v-if="!route.meta.noSidebar" class="sidebar flex-col" :class="{'sidebar-min': miniSidebarState}" :style="sidebarCssVars">
 			<div class="sidebar-logo sidebar-container flex-between-y-center">
 				<logo-block 
 					v-show="!miniSidebarState"
@@ -131,8 +133,15 @@
 		<main class="main" ref="mainBlock">
 			<div class="flex-col grow-1" style="background: #fff;">
 				<div class="grow-1 flex-col main-body">
-					<slot></slot>
-					<router-view />
+					<div class="content-block" :class="{ 'container-padding': !route.meta.noPadding }">
+						<slot></slot>
+						<router-view v-slot="{ Component, route: r }">
+							<keep-alive>
+								<component :is="Component" v-if="r.meta.keepAlive" :key="r.path" />
+							</keep-alive>
+							<component :is="Component" v-if="!r.meta.keepAlive" :key="r.path" />
+						</router-view>
+					</div>
 				</div>
 
 				<footer class="footer sub-text--500 w-100">
@@ -195,6 +204,11 @@
 	/*
 	* Стили для основной контентной части, которая находится справа от сайдбара.
 	*/
+	.no-sidebar .main {
+		margin-left: 0;
+		border-radius: 0;
+	}
+
 	.main {
 		/* margin-left: calc(var(--sidebar-width) - var(--sidebar-hidden-layer)); */
 		margin-left: var(--sidebar-width);

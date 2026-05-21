@@ -1,6 +1,7 @@
 import { createRouter as vueCreateRouter, createWebHistory, type RouteRecordRaw } from 'vue-router';
 import { defaultLayout } from '@core/app/layouts';
-import { useAuthStore, toLogin } from '@core/entities/session';
+import { useAuthStore, toLogin, usePermissions } from '@core/entities/session';
+import { APP } from '@core/shared/config';
 import NotFound from '@core/pages/NotFound.vue';
 import ServiceUnavailable from '@core/pages/ServiceUnavailable.vue';
 
@@ -11,7 +12,6 @@ export function createCoreRouter(projectRoutes: RouteRecordRaw[], defaultRedirec
 			{
 				path: '/',
 				component: defaultLayout,
-				meta: { requiresAuth: true },
 				children: [
 					{ path: '', redirect: defaultRedirect },
 					...projectRoutes,
@@ -34,18 +34,34 @@ export function createCoreRouter(projectRoutes: RouteRecordRaw[], defaultRedirec
 	});
 
 	router.beforeEach(async (to) => {
-		if (!to.matched.some(r => r.meta.requiresAuth)) return;
+		const isLayoutRoute = to.matched.some(r => r.components?.default === defaultLayout);
+		if (!isLayoutRoute) return;
+		if (to.meta.requiresAuth === false) return;
 
 		const authStore = useAuthStore();
 
-		if (authStore.isAuthenticated) return;
-
-		await authStore.initAuth();
+		if (!authStore.isAuthenticated) {
+			await authStore.initAuth();
+		}
 
 		if (!authStore.isAuthenticated) {
 			toLogin(to.fullPath);
 			return false;
 		}
+
+		const { permissions } = to.meta;
+		if (permissions) {
+			const { can, canAny } = usePermissions();
+			const allowed = Array.isArray(permissions)
+				? canAny(...permissions)
+				: can(permissions);
+
+			if (!allowed) return { name: 'NotFound' };
+		}
+	});
+
+	router.afterEach((to) => {
+		document.title = to.meta.title ? `${to.meta.title} | ${APP.name}` : APP.name;
 	});
 
 	return router;
