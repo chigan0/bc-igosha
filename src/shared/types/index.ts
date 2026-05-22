@@ -12,6 +12,8 @@ declare module 'vue-router' {
 		keepAlive?: boolean
 		/** Скрыть сайдбар */
 		noSidebar?: boolean
+		/** Скрыть breadcrumbs */
+		noBreadcrumb?: boolean
 	}
 }
 

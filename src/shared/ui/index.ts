@@ -1,4 +1,5 @@
 export * from "./types";
+export * from "./page-frames";
 export { default as ConfirmDelModal } from "./ConfirmDelModal.vue";
 export { default as StatusDot } from "./StatusDot.vue";
 export { default as LogoBlock } from "./LogoBlock.vue";

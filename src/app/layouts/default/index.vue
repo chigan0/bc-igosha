@@ -133,7 +133,8 @@
 		<main class="main" ref="mainBlock">
 			<div class="flex-col grow-1" style="background: #fff;">
 				<div class="grow-1 flex-col main-body">
-					<div class="content-block" :class="{ 'container-padding': !route.meta.noPadding }">
+					<!-- :class="{ 'container-padding': !route.meta.noPadding }" -->
+					<div class="content-block">
 						<slot></slot>
 						<router-view v-slot="{ Component, route: r }">
 							<keep-alive>
