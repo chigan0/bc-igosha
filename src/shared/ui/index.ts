@@ -8,4 +8,6 @@ export { default as Breadcrumbs } from "./MainBreadcrumbs.vue";
 export { default as UserCard } from "./UserCard.vue";
 export { default as Sticker } from "./Sticker.vue";
 export { default as StatCard } from "./StatCard.vue";
+export { default as BackButton } from "./BackButton.vue";
+export { default as InfoTooltip } from "./InfoTooltip.vue";
 export * from "@bibizyanki/bc-vue-ui";

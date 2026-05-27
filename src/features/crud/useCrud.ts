@@ -23,6 +23,7 @@ export interface CrudOptions<T> {
 	mapItem?: (raw: any) => T;
 	onError?: (error: RequestError) => void;
 	methods?: Partial<Record<CrudMethod, MethodConfig>> & Record<string, MethodConfig>;
+	group?: string;
 }
 
 type QueryParams = Record<string, unknown>;
@@ -30,7 +31,7 @@ type QueryParams = Record<string, unknown>;
 // ===== Composable =====
 
 export function useCrud<T extends { uuid: string }>(options: CrudOptions<T>) {
-	const { apiPath, entity, skipPermissions = false, mapItem, onError, methods = {} } = options;
+	const { apiPath, entity, skipPermissions = false, mapItem, onError, methods = {}, group } = options;
 	const { request, error, errorStatus, clearError, checkPermission } = useRequest();
 
 	// ===== Default method configs =====
@@ -102,6 +103,7 @@ export function useCrud<T extends { uuid: string }>(options: CrudOptions<T>) {
 	) => request(pendingRef, fn, fallback, {
 		permission: getConfig(method).permissions,
 		onError,
+		group,
 	});
 
 	// ===== CRUD =====

@@ -5,3 +5,4 @@ export { usePermissions } from './lib/usePermissions';
 export { vCan } from './lib/vCan';
 export { useRequest } from './lib/useRequest';
 export type { RequestOptions, RequestError } from './lib/useRequest';
+export { useRequestGroup, defineRequestGroups, _groupIncrement, _groupDecrement } from './lib/requestGroup';

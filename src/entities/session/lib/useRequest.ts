@@ -2,6 +2,7 @@ import { ref, type Ref } from "vue";
 import { usePermissions } from "./usePermissions";
 import { useUserStore } from "../model/user.store";
 import { until } from "@core/shared/lib/until";
+import { _groupIncrement, _groupDecrement } from "./requestGroup";
 
 export interface RequestError {
 	status: number | null;
@@ -12,6 +13,7 @@ export interface RequestError {
 export interface RequestOptions {
 	permission?: string | string[];
 	onError?: (error: RequestError) => void;
+	group?: string;
 }
 
 export function useRequest() {
@@ -58,6 +60,7 @@ export function useRequest() {
 
 		pendingRef.value = true;
 		clearError();
+		if (options?.group) _groupIncrement(options.group);
 
 		try {
 			return await fn();
@@ -68,6 +71,7 @@ export function useRequest() {
 		}
 		finally {
 			pendingRef.value = false;
+			if (options?.group) _groupDecrement(options.group);
 		}
 	};
 

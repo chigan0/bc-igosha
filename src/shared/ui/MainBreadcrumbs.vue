@@ -80,6 +80,8 @@
 				<div class="sub-text--500" v-show="!singleTitle && description">
 					<p class="font-0d875" v-text="description"></p>
 				</div>
+
+				<slot name="sub" />
 			</div>
 		</div>
 
