@@ -13,6 +13,9 @@ src/
 │   ├── router/           # createCoreRouter() — фабрика роутера с auth guard
 │   └── i18n/             # vue-i18n (ru / kk)
 ├── entities/session/     # авторизация: auth store, user store, permissions
+│   └── lib/
+│       ├── useRequest.ts     # базовый хелпер для HTTP-запросов с pending/error
+│       └── requestGroup.ts   # группировка pending-состояний нескольких запросов
 ├── features/
 │   ├── auth/             # useAuthService
 │   └── crud/             # useCrud, useFilters, useSchemaForm
@@ -21,6 +24,9 @@ src/
 │   ├── lib/              # утилиты
 │   ├── types/            # TypeScript типы
 │   ├── ui/               # shared компоненты
+│   │   ├── BackButton.vue    # кнопка «Назад» с кастомным лейблом
+│   │   ├── InfoTooltip.vue   # иконка-вопрос с BcTooltip
+│   │   └── index.ts
 │   └── assets/           # шрифты, стили
 ├── pages/
 │   ├── NotFound.vue
@@ -75,7 +81,7 @@ export default defineConfig({
 })
 ```
 
-`aliases` из bc-igosha задаёт `@core` → `bc-igosha/src` и `@bibizyanki/bc-vue-ui`.
+`aliases` из bc-igosha задаёт `@core` → `bc-igosha/src` и `@bibizyanki/bc-vue-ui` → `bc-igosha/packages/bc-vue-ui`.
 
 ### 4. tsconfig.app.json
 
@@ -159,15 +165,15 @@ export default routes
 
 ```ts
 bootstrap({
-  routes: RouteRecordRaw[]        // маршруты проекта (обязательно)
-  app: {                          // конфиг приложения (обязательно)
-    name: string                  // название — отображается в сайдбаре, логине
-    brand: string                 // идентификатор бренда
+  routes: RouteRecordRaw[]           // маршруты проекта (обязательно)
+  app: {                             // конфиг приложения (обязательно)
+    name: string                     // название — отображается в сайдбаре, логине
+    brand: string                    // идентификатор бренда
   }
-  sidebarSections: SidebarSection[] // пункты сайдбара (обязательно)
-  defaultRedirect?: string        // куда редиректить с '/' (default: '/')
-  apiPaths?: Record<string, string> // расширение API_PATHS (опционально)
-  plugins?: Plugin[]              // дополнительные Vue плагины (опционально)
+  sidebarSections: SidebarSection[]  // пункты сайдбара (обязательно)
+  defaultRedirect?: string           // куда редиректить с '/' (default: '/')
+  apiPaths?: Record<string, string>  // расширение API_PATHS (опционально)
+  plugins?: Plugin[]                 // дополнительные Vue плагины (опционально)
 })
 ```
 
@@ -225,16 +231,148 @@ canAny(['roles:edit', 'users:edit'])
 
 ---
 
+## Shared UI компоненты
+
+Импортируются из `@core/shared/ui`.
+
+### `BackButton`
+
+Кнопка возврата назад. Лейбл по умолчанию — «Назад».
+
+```vue
+<BackButton @click="router.back()" />
+<BackButton label="К списку" @click="router.push('/list')" />
+```
+
+| Проп | Тип | Описание |
+|------|-----|----------|
+| `label` | `string` | Текст кнопки (по умолчанию `'Назад'`) |
+
+**Событие:** `click`
+
+---
+
+### `InfoTooltip`
+
+Иконка информации с tooltip-подсказкой. Использует `BcTooltip` из bc-vue-ui.
+
+```vue
+<InfoTooltip text="Укажите БИН организации без пробелов" />
+```
+
+| Проп | Тип | Описание |
+|------|-----|----------|
+| `text` | `string` | Текст всплывающей подсказки |
+
+---
+
 ## useCrud
+
+Универсальный composable для CRUD-операций. Управляет состоянием, правами доступа и pending-флагами для каждого метода отдельно.
 
 ```ts
 import { useCrud } from '@core/features/crud'
 
-const { rows, fetchAll, createItem, updateItem, deleteItem, fetchPending } =
-  useCrud<MyEntity>({
-    apiPath: 'my-entities/',
-    mapItem: mapMyEntity,
-  })
+const {
+  rows, pagination,
+  fetchPending, createPending, updatePending, removePending, pending,
+  fetchAll, fetchOne, create, update, remove,
+  canFetchAll, canCreate, canUpdate, canRemove, canDo,
+  error, errorStatus, clearError,
+} = useCrud<MyEntity>({
+  apiPath: 'my-entities/',
+  entity: 'my_entities',    // префикс прав: my_entities:view_all, my_entities:create, ...
+  mapItem: mapMyEntity,
+  group: 'my-page',         // для useRequestGroup (общий pending нескольких запросов)
+})
+
+await fetchAll({ status: 'active' })    // GET apiPath?status=active
+await fetchOne(uuid)                    // GET apiPath{uuid}/
+await create({ name: 'Новый' })        // POST apiPath
+await update(uuid, { name: 'Изм.' })   // PATCH apiPath{uuid}/
+await remove(uuid)                      // DELETE apiPath{uuid}/
+```
+
+**Опции:**
+
+| Поле | Тип | Описание |
+|------|-----|----------|
+| `apiPath` | `string` | Базовый путь API |
+| `entity` | `string` | Идентификатор прав (`entity:view_all`, `entity:create`, ...) |
+| `mapItem` | `(raw) => T` | Маппер ответа сервера |
+| `skipPermissions` | `boolean` | Не проверять права доступа |
+| `group` | `string` | Группа для `useRequestGroup` |
+| `onError` | `(error) => void` | Хук при ошибке |
+| `methods` | `Partial<Record<CrudMethod, MethodConfig>>` | Переопределить путь или права для конкретного метода |
+
+**Кастомный путь для отдельного метода:**
+
+```ts
+useCrud<T>({
+  apiPath: 'items/',
+  entity: 'items',
+  methods: {
+    [CrudMethod.FetchAll]: { path: 'items/flat-list/' },          // другой путь только для fetchAll
+    [CrudMethod.Create]:   { permissions: ['admin:manage'] },     // кастомные права
+  },
+})
+```
+
+**`pagination`** — заполняется из `data.meta` ответа сервера:
+
+```ts
+pagination.value // { totalItems, totalPages, currentPage } | null
+```
+
+---
+
+## useSchemaForm
+
+Загружает схему формы из Django REST Framework через `OPTIONS` запрос и строит список полей для `BcFormCreate`.
+
+```ts
+import { useSchemaForm } from '@core/features/crud'
+
+const { fields, pending, load } = useSchemaForm(
+  'counteragents/',  // apiPath — будет вызван OPTIONS
+  'POST',            // метод схемы (POST | PUT | PATCH)
+  { group: 'my-page' }  // опционально, для useRequestGroup
+)
+
+onMounted(load)
+```
+
+```vue
+<BcFormCreate v-model="form" :schema="fields" :pending="pending" @submit="submit" />
+```
+
+Поля с `source` в схеме загружаются автоматически через отдельные GET-запросы.
+
+---
+
+## useRequestGroup
+
+Позволяет объединить pending-состояния нескольких независимых запросов в один флаг. Полезно для глобального скелетона страницы.
+
+```ts
+import { useRequestGroup, defineRequestGroups } from '@core/entities/session'
+
+// Определить константы групп (опционально, для автодополнения)
+const GROUPS = defineRequestGroups({
+  main: 'my-page',
+})
+
+// В компоненте
+const { isPending } = useRequestGroup(GROUPS.main)
+
+// isPending.value === true пока хотя бы один запрос с group: 'my-page' активен
+```
+
+Передать группу в `useCrud` или `useSchemaForm`:
+
+```ts
+useCrud({ apiPath: '...', entity: '...', group: GROUPS.main })
+useSchemaForm('...', 'POST', { group: GROUPS.main })
 ```
 
 ---
