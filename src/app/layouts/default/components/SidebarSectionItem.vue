@@ -7,12 +7,13 @@
 	const props = withDefaults(defineProps<sidebarProps>(), {});
 
 	const isMini = inject<Ref<boolean>>('sidebarMini', ref(false));
+	const emit = defineEmits<{ navigate: [] }>();
 </script>
 
 <template>
 	<BcTooltip :text="props.title" :deg="90" :gap="12" :disabled="!isMini" class="item-tooltip">
 		<router-link :to="to" v-slot="{ isActive }" class="section-item grow-1 overflow-hidden">
-			<div class="section-item__container flex-y-center c-pointer" :class="{ 'active': isActive }">
+			<div class="section-item__container flex-y-center c-pointer" :class="{ 'active': isActive }" @click="emit('navigate')">
 				<component :is="icon" class="icon section-item__icon" />
 				<p v-text="title"></p>
 			</div>

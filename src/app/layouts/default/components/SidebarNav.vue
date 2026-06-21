@@ -5,6 +5,7 @@
 	import { usePermissions } from '@core/entities/session';
 
 	const { can } = usePermissions();
+	const emit = defineEmits<{ navigate: [] }>();
 
 	const filteredSections = computed(() =>
 		sidebarConfig
@@ -27,7 +28,7 @@
 
 			<ul class="section-items flex-col">
 				<li v-for="sidebarItem, index in sidebarSection.items" :key="`sidebar-item__${index}`">
-					<sidebar-section-item v-bind="sidebarItem"/>
+					<sidebar-section-item v-bind="sidebarItem" @navigate="emit('navigate')" />
 				</li>
 			</ul>
 		</div>

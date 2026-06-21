@@ -3,13 +3,15 @@ import i18n from '@core/shared/lib/i18n';
 const t = i18n.global.t;
 
 export interface AppConfig {
-	name: string;
-	brand: string;
+	name:           string;
+	brand:          string;
+	preloaderText?: string;
 }
 
 export const APP = {
-	name: '',
+	name:          'BC',
+	preloaderText: 'BC\nCore',
 	get description() { return t('config.appDescription') },
 	get copyright() { return t('shared.appCopyright', { year: new Date().getFullYear(), name: APP.name }) },
-	brand: '',
+	brand: 'BC',
 };

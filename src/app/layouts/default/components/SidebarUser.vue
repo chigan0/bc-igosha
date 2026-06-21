@@ -4,9 +4,8 @@
 	import { BcBtn, BcTooltip } from "@bibizyanki/bc-vue-ui"
 	import { UserCircleIcon, ArrowRightStartOnRectangleIcon, UserIcon } from '@heroicons/vue/24/outline';
 	import { BcDotsBtn, BcTabs } from '@core/shared/ui';
-	import { useClickOutside, useLocale, mediaUrl, formatUserName } from '@core/shared';
-	import { useAuthStore, toLogin } from '@core/entities/session';
-	import { useUserStore } from '@core/entities/session';
+	import { useClickOutside, useLocale, formatUserName } from '@core/shared';
+	import { useAuthStore, toLogin, useUserStore, CurrentUserAvatar } from '@core/entities/session';
 
 	const { t } = useI18n();
 
@@ -71,17 +70,7 @@
 				</Transition>
 
 				<BcTooltip :text="displayName" :deg="90" :gap="12" :disabled="!isMini">
-					<div class="user-avatar" :class="{ 'user-avatar--placeholder': !userStore.avatar }">
-						<img
-							v-if="userStore.avatar"
-							class="w-100 h-100 object-fit-cover"
-							:src="mediaUrl(userStore.avatar)"
-							alt="user-avatar"
-						>
-						<span v-else class="user-avatar__initials">
-							{{ userStore.firstName?.[0] ?? userStore.email?.[0] ?? '?' }}
-						</span>
-					</div>
+					<CurrentUserAvatar style="--avatar-size: 40px" />
 				</BcTooltip>
 				<div class="user-info grow-1 flex-col gap-4">
 					<h6>{{ displayName }}</h6>
@@ -146,13 +135,6 @@
 		position: relative;
 	}
 
-	.user-avatar{
-		width: 40px;
-		height: 40px;
-		border-radius: 50%;
-		overflow: hidden;
-	}
-
 	.user-info{
 		width: 20px;
 		color: var(--color-white);
@@ -165,24 +147,6 @@
 		text-overflow: ellipsis;
 	}
 
-	.user-avatar--placeholder{
-		display: flex;
-		align-items: center;
-		justify-content: center;
-		background-color: rgba(255, 255, 255, .1);
-		color: var(--color-white);
-	}
-
-	.user-avatar__initials{
-		font-size: .75rem;
-		font-weight: 600;
-		text-transform: uppercase;
-	}
-
-	.user-avatar--guest{
-		background-color: rgba(255, 255, 255, .1);
-		color: var(--color-white);
-	}
 
 	.user-action > svg{
 		width: 20px;

@@ -1,11 +1,13 @@
 <script setup lang="ts">
 	import { onMounted, onBeforeUnmount, ref, provide } from 'vue';
 	import { useRoute } from 'vue-router';
-	import { EElemSize } from '@core/shared';
+	import { EElemSize, mediaUrl } from '@core/shared';
 	import { LogoBlock, TheToTopButton, BcAlertContainer } from '@core/shared/ui';
 	import { APP, SIDEBAR } from '@core/shared/config';
+	import { useUserStore, CurrentUserAvatar } from '@core/entities/session';
 	import SidebarNav from './components/SidebarNav.vue';
 	import SidebarUser from './components/SidebarUser.vue';
+	import { Bars3Icon } from '@heroicons/vue/24/outline';
 
 	// ================================ Variables ================================
 
@@ -17,6 +19,8 @@
 
 	const route = useRoute();
 	const miniSidebarState = ref<boolean>(localStorage.getItem(SIDEBAR.localStorageKey) === 'true');
+	const mobileMenuOpen = ref(false);
+	const userStore = useUserStore();
 
 	provide('sidebarMini', miniSidebarState);
 
@@ -103,7 +107,7 @@
     />
 
 	<div class="layout flex" ref="layoutRef" :class="{ 'no-sidebar': route.meta.noSidebar }">
-		<aside v-if="!route.meta.noSidebar" class="sidebar flex-col" :class="{'sidebar-min': miniSidebarState}" :style="sidebarCssVars">
+		<aside v-if="!route.meta.noSidebar" class="sidebar flex-col" :class="{'sidebar-min': miniSidebarState, 'sidebar-mobile-open': mobileMenuOpen}" :style="sidebarCssVars">
 			<div class="sidebar-logo sidebar-container flex-between-y-center">
 				<logo-block 
 					v-show="!miniSidebarState"
@@ -112,17 +116,20 @@
 					:logo-title-size="EElemSize.SMALL" 
 				/>
 
-				<svg @click="toggleSidebar" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg" class="c-pointer">
-					<path 
+				<svg @click="toggleSidebar" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg" class="c-pointer sidebar-btn--desktop">
+					<path
 						stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"
 						d="M5.58083 0.75V14.5M0.75 3.66667C0.75 2.89312 1.05729 2.15125 1.60427 1.60427C2.15125 1.05729 2.89312 0.75 3.66667 0.75H11.5833C12.3569 0.75 13.0987 1.05729 13.6457 1.60427C14.1927 2.15125 14.5 2.89312 14.5 3.66667V11.5833C14.5 12.3569 14.1927 13.0987 13.6457 13.6457C13.0987 14.1927 12.3569 14.5 11.5833 14.5H3.66667C2.89312 14.5 2.15125 14.1927 1.60427 13.6457C1.05729 13.0987 0.75 12.3569 0.75 11.5833V3.66667Z"
 					/>
+				</svg>
+				<svg @click="mobileMenuOpen = false" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" class="c-pointer sidebar-btn--mobile-close">
+					<path stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
 				</svg>
 
 				</div>
 
 			<nav class="sidebar-nav grow-1 sidebar-container">
-				<sidebar-nav :class="{ 'sidebar-nav-mini': miniSidebarState }" />
+				<sidebar-nav :class="{ 'sidebar-nav-mini': miniSidebarState }" @navigate="mobileMenuOpen = false" />
 			</nav>
 
 			<div class="sidebar-user-area sidebar-container">
@@ -146,12 +153,31 @@
 				</div>
 
 				<footer class="footer sub-text--500 w-100">
-					<div class="container-padding flex-between-y-center gap-12">
-						<p class="font-0d875">{{ APP.copyright }}</p>
-						<ul class="flex font-0d875 gap-12">
-							<li>{{ APP.brand }}</li>
-							<!-- <li>Help</li> -->
-						</ul>
+					<div class="container-padding">
+						<div class="flex-between-y-center gap-12 footer__desc-bl">
+							<p class="font-0d875">{{ APP.copyright }}</p>
+							<ul class="flex font-0d875 gap-12">
+								<li>{{ APP.brand }}</li>
+							</ul>
+						</div>
+
+						<div class="mobile-bar flex-between-y-center">
+							<ul class="mobile-bar__items">
+								<div 
+									class="mobile-bar-item" 
+									@click="mobileMenuOpen = !mobileMenuOpen"
+								>
+									<bars-3-icon class="icon size-6"/>
+									<span class="font-0d875">Меню</span>
+								</div>
+							</ul>
+
+							<div class="grow-1 mobile-bar__logo text-center font-1d25">
+								<strong class="font-900">OKS</strong> <span>Group</span>
+							</div>
+
+							<CurrentUserAvatar style="--avatar-size: 32px" />
+						</div>
 					</div>
 				</footer>
 			</div>
@@ -160,8 +186,25 @@
 </template>
 
 <style scoped>
+	.mobile-bar{ display: none; }
+
+	.mobile-bar-item{
+		display: flex;
+		align-items: center;
+		flex-direction: column;
+		justify-content: center;
+		gap: 4px;
+		width: max-content;
+		cursor: pointer;
+	}
+
 	body{
 		background-color: #1C1B22 !important;
+	}
+
+	.mobile-bar__logo{
+		padding-left: 25%;
+		padding-right: 25%;
 	}
 
 	/* --- Base & Variables --- */
@@ -172,6 +215,7 @@
 		--sidebar-width: 280px;
 		--sidebar-hidden-layer: 50px;
 		--color-secondary: #A7A7A7;
+		--footer-height: 60px;
 	}
 
 	/* --- Utility Containers --- */
@@ -233,7 +277,7 @@
 		width: var(--sidebar-width);
 		/* padding-right: var(--sidebar-hidden-layer); */
 		transition: all .3s;
-		z-index: 1;
+		z-index: 3004;
 	}
 
 	.sidebar-min .sidebar-nav{
@@ -249,19 +293,43 @@
 	}
 
 	.main-body{
-		max-height: calc(100vh - 60px);
+		max-height: calc(100vh - var(--footer-height));
 	}
 
 	.footer{
 		position: relative;
-		height: 60px;
+		height: var(--footer-height);
 	    border-top: 1px solid var(--gray-25);
 	}
 
 	.footer > div{
-		padding-bottom: 21px;
-		padding-top: 21px;
 		background-color: var(--color-white);
 		/* border-top: 1px solid var(--gray-50); */
+	}
+
+	.footer__desc-bl{
+		padding-top: 4px;
+	}
+
+	.sidebar-btn--mobile-close { display: none; }
+
+	/* --- Mobile (<=1100px) --- */
+	@media (max-width: 1100px) {
+		.layout {
+			--sidebar-width: 100% !important;
+			--footer-height: 70px;
+		}
+		.footer{ height: unset; }
+		.footer__desc-bl{ display: none; }
+		.mobile-bar { display: flex;}
+		.sidebar { transform: translateX(-100%);}
+		.sidebar.sidebar-mobile-open { transform: translateX(0);}
+		.sidebar-btn--desktop { display: none; }
+		.sidebar-btn--mobile-close { display: block; }
+
+		.main {
+			border-radius: 0;
+			margin-left: 0;
+		}
 	}
 </style>

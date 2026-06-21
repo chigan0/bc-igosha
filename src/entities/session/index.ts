@@ -1,4 +1,5 @@
 export { useAuthStore, toLogin } from './model/auth.store';
+export { default as CurrentUserAvatar } from './ui/CurrentUserAvatar.vue';
 export { useUserStore } from './model/user.store';
 export { default as apiAuth } from './api/apiAuth';
 export { usePermissions } from './lib/usePermissions';
