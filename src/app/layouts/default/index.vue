@@ -319,7 +319,7 @@
 			--sidebar-width: 100% !important;
 			--footer-height: 70px;
 		}
-		.footer{ height: unset; }
+		.footer{ height: unset; position: fixed; bottom: 0; }
 		.footer__desc-bl{ display: none; }
 		.mobile-bar { display: flex;}
 		.sidebar { transform: translateX(-100%);}
