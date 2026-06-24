@@ -6,6 +6,11 @@ import { AUTH, APP } from '@core/shared/config';
 
 let refreshTimer: ReturnType<typeof setTimeout> | null = null;
 export const toLogin = (to: string | null = null ) => {
+	if (!AUTH.loginUrl) {
+		window.location.href = to ? `/login?next=${encodeURIComponent(to)}` : '/login';
+		return;
+	}
+
 	const loginUrl = new URL(AUTH.loginUrl);
 	const nextUrl = new URL(to || '/', window.location.origin);
 

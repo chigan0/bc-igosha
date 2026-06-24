@@ -1,11 +1,15 @@
-import { createRouter as vueCreateRouter, createWebHistory, type RouteRecordRaw } from 'vue-router';
+import { createRouter as vueCreateRouter, createWebHistory, type RouteRecordRaw, type RouteLocationNormalized, type RouteLocationRaw } from 'vue-router';
 import { defaultLayout } from '@core/app/layouts';
 import { useAuthStore, toLogin, usePermissions } from '@core/entities/session';
 import { APP } from '@core/shared/config';
 import NotFound from '@core/pages/NotFound.vue';
 import ServiceUnavailable from '@core/pages/ServiceUnavailable.vue';
 
-export function createCoreRouter(projectRoutes: RouteRecordRaw[], defaultRedirect = '/') {
+export function createCoreRouter(
+	projectRoutes: RouteRecordRaw[],
+	defaultRedirect = '/',
+	onUnauthenticated?: (to: RouteLocationNormalized) => RouteLocationRaw | false,
+) {
 	const router = vueCreateRouter({
 		history: createWebHistory(import.meta.env.BASE_URL),
 		routes: [
@@ -45,6 +49,7 @@ export function createCoreRouter(projectRoutes: RouteRecordRaw[], defaultRedirec
 		}
 
 		if (!authStore.isAuthenticated) {
+			if (onUnauthenticated) return onUnauthenticated(to);
 			toLogin(to.fullPath);
 			return false;
 		}

@@ -6,7 +6,7 @@ import "@core/shared/assets/css/responsive.css";
 
 import { createApp, type App as VueApp, type Plugin } from 'vue';
 import { createPinia } from 'pinia';
-import { type Router, type RouteRecordRaw } from 'vue-router';
+import type { Router, RouteRecordRaw, RouteLocationNormalized, RouteLocationRaw } from 'vue-router';
 
 import App from './App.vue';
 import i18n from './app/i18n';
@@ -25,6 +25,7 @@ interface BootstrapOptions {
 	app: AppConfig
 	apiPaths?: Record<string, string>
 	sidebarSections: SidebarSection[]
+	onUnauthenticated?: (to: RouteLocationNormalized) => RouteLocationRaw | false
 	setupRouter?: (router: Router) => void
 	setupApp?: (app: VueApp) => void
 }
@@ -41,7 +42,13 @@ export function bootstrap(options: BootstrapOptions) {
 
 	const app = createApp(App);
 	const pinia = createPinia();
-	const router = createCoreRouter(options.routes, options.defaultRedirect);
+	const router = createCoreRouter(options.routes, options.defaultRedirect, options.onUnauthenticated);
+
+	// setupRouter must run before app.use(router) — Vue Router resolves the
+	// initial URL synchronously inside install(), so addRoute() calls in
+	// setupRouter would arrive too late and the initial navigation would fall
+	// through to /:pathMatch(.*)*
+	options.setupRouter?.(router);
 
 	app.use(pinia);
 	app.use(router);
@@ -50,7 +57,6 @@ export function bootstrap(options: BootstrapOptions) {
 	app.directive('can', vCan);
 
 	options.plugins?.forEach(p => app.use(p));
-	options.setupRouter?.(router);
 	options.setupApp?.(app);
 
 	app.mount('#bc');
