@@ -47,13 +47,14 @@
 		padding: var(--sidebar-item-padding, 10px 6px);
 		gap: 8px;
 		justify-content: var(--content-pos, flex-start);
-		transition: color var(--sidebar-transition, .3s), background var(--sidebar-transition, .3s);
+		transition: color var(--sidebar-transition, .3s), background var(--sidebar-transition, .3s), transform .3s;
 	}
 
 	.section-item__icon{
 		width: var(--sidebar-icon-size, 20px);
 		height: var(--sidebar-icon-size, 20px);
 		flex-shrink: 0;
+		transition: transform .3s;
 	}
 
 	.section-item__container p{
@@ -66,6 +67,10 @@
 	.active{
 		color: var(--sidebar-active-color, #9296E3);
 		background: var(--sidebar-active-bg, #9296E31A);
+	}
+
+	.active > svg{
+		transform: scale(1.175);
 	}
 
 	.section-item a{

@@ -5,7 +5,7 @@ export interface SidebarItem {
 	title: string;
 	icon: Component;
 	to: string;
-	permission?: string;
+	permission?: string | string[];
 }
 
 export interface SidebarSection {

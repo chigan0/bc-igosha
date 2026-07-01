@@ -4,14 +4,14 @@
 	import { sidebarConfig } from '@core/shared/config';
 	import { usePermissions } from '@core/entities/session';
 
-	const { can } = usePermissions();
+	const { can, canAny } = usePermissions();
 	const emit = defineEmits<{ navigate: [] }>();
 
 	const filteredSections = computed(() =>
 		sidebarConfig
 			.map(section => ({
 				...section,
-				items: section.items.filter(item => !item.permission || can(item.permission)),
+				items: section.items.filter(item => !item.permission || (Array.isArray(item.permission) ? canAny(...item.permission) : can(item.permission))),
 			}))
 			.filter(section => section.items.length > 0)
 	);

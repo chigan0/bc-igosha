@@ -1,7 +1,8 @@
 import { createRouter as vueCreateRouter, createWebHistory, type RouteRecordRaw, type RouteLocationNormalized, type RouteLocationRaw } from 'vue-router';
 import { defaultLayout } from '@core/app/layouts';
-import { useAuthStore, toLogin, usePermissions } from '@core/entities/session';
+import { useAuthStore, toLogin, usePermissions, useUserStore } from '@core/entities/session';
 import { APP } from '@core/shared/config';
+import { until } from '@core/shared/lib/until';
 import NotFound from '@core/pages/NotFound.vue';
 import ServiceUnavailable from '@core/pages/ServiceUnavailable.vue';
 
@@ -54,7 +55,10 @@ export function createCoreRouter(
 			return false;
 		}
 
+		await until(() => !useUserStore().pending);
+
 		const { permissions } = to.meta;
+
 		if (permissions) {
 			const { can, canAny } = usePermissions();
 			const allowed = Array.isArray(permissions)
