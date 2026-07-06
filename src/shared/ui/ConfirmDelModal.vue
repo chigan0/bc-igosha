@@ -65,12 +65,16 @@
 </script>
 
 <template>
-	<!-- @update:model-value="endConfirm" -->
-	<modal :variant="EModalVariant.RIGHT_SLIDE" ref="modalRef" @close:trigger="endConfirm(false)">
+	<modal
+		:variant="EModalVariant.CENTER_POPUP"
+		ref="modalRef"
+		style="--bc-center-popup-w: 420px"
+		@close:trigger="endConfirm(false)"
+	>
 		<template #head>
 			<div class="flex-col gap-4">
 				<h3>{{ t('shared.deleteRecord') }}</h3>
-				<span class="font-0d875 color-primary-muted">
+				<span class="font-0d875 confirm-del__subtitle">
 					{{ t('shared.deleteRecordSub') }}
 				</span>
 			</div>
@@ -84,11 +88,28 @@
 			</div>
 		</template>
 
-		<template #footer> 
+		<template #footer>
 			<div class="py-4 flex-y-center gap-12">
-				<bc-btn class="bg-red color-white brc-red w-100" @click="endConfirm(true)">{{ t('common.delete') }}</bc-btn>
-				<bc-btn class="w-100" @click="endConfirm(false)">{{ t('common.cancel') }}</bc-btn>
+				<bc-btn class="confirm-del__btn btn-md w-100" @click="endConfirm(true)">{{ t('common.delete') }}</bc-btn>
+				<bc-btn class="btn-outline-secondary btn-md w-100" @click="endConfirm(false)">{{ t('common.cancel') }}</bc-btn>
 			</div>
 		</template>
 	</modal>
 </template>
+
+<style scoped>
+	.confirm-del__subtitle {
+		color: var(--color-primary-muted, #8893BD);
+	}
+
+	.confirm-del__btn {
+		background: var(--color-red, #DC2626);
+		color: #fff;
+		border: 1px solid var(--color-red, #DC2626);
+	}
+
+	.confirm-del__btn:hover {
+		background: transparent;
+		color: var(--color-red, #DC2626);
+	}
+</style>

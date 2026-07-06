@@ -59,6 +59,7 @@ input::placeholder{
 
 	/* Sub colors */
 	--color-sub-shade1: #8C8A98;
+	--color-blue-400: #60a5fa;
 	--gray-25: #F2F6F8;
 	--gray-50:  #E5ECEF;
 	--gray-100: #EAEAEA;
@@ -211,6 +212,18 @@ input, button, input::placeholder { font-size: var(--font-size-base); }
 	background-color: var(--color-primary-muted);
 	color: var(--color-white);
 	border-color: var(--color-primary-muted);
+}
+
+.btn-outline-blue {
+	border: 1px solid var(--color-blue-400);
+	color: var(--color-blue-400);
+	background-color: transparent;
+}
+
+.btn-outline-blue:hover {
+	background-color: var(--color-blue-400);
+	color: var(--color-white);
+	border-color: var(--color-blue-400);
 }
 
 .btn-outline-secondary {
