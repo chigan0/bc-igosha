@@ -48,6 +48,8 @@
 		min-height: 0;
 		overflow: auto;
 		animation: page-body-in 0.352s ease both;
+		max-width: var(--pf-max-w, unset);
+		/* max-width: 1920px; */
 	}
 
 	@keyframes page-body-in {

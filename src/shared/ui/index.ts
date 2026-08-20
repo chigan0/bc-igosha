@@ -1,5 +1,6 @@
 export * from "./types";
 export * from "./page-frames";
+export * from "./buttons";
 export { default as ConfirmDelModal } from "./ConfirmDelModal.vue";
 export { default as StatusDot } from "./StatusDot.vue";
 export { default as LogoBlock } from "./LogoBlock.vue";
@@ -14,4 +15,5 @@ export { default as BcSplash } from "./BcSplash.vue";
 export { default as InfoTooltip } from "./InfoTooltip.vue";
 export { default as EmptyState } from "./EmptyState.vue";
 export { default as BcCard } from "./BcCard.vue";
+export { default as LinkCard } from "./LinkCard.vue";
 export * from "@bibizyanki/bc-vue-ui";

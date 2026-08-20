@@ -20,6 +20,7 @@
 		border-radius: var(--sticker-br, 8px);
 		background-color: var(--sticker-bg, #F3F4F6);
 		color: var(--sticker-cl, #4B5563);
+		white-space: nowrap;
 	}
 
 	.sticker--neutral {
@@ -45,5 +46,10 @@
 	.sticker--danger {
 		--sticker-bg: #FEE2E2;
 		--sticker-cl: #DC2626;
+	}
+
+	.sticker--pending {
+		--sticker-bg: #F4F0FF;
+		--sticker-cl: #7C68D4;
 	}
 </style>

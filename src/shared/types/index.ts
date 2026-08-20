@@ -14,6 +14,8 @@ declare module 'vue-router' {
 		noSidebar?: boolean
 		/** Скрыть breadcrumbs */
 		noBreadcrumb?: boolean
+		/** Скрыть мобильный bottom-bar в футере (меню/лого/аватар) — сам footer с копирайтом остаётся */
+		noFooter?: boolean
 	}
 }
 

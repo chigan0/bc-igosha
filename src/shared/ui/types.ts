@@ -1,3 +1,5 @@
+import type { Component } from 'vue';
+
 export type CallbackWithArgs = (...args: any[]) => void;
 
 export enum StickerTheme {
@@ -6,6 +8,7 @@ export enum StickerTheme {
 	Success = 'success',
 	Warning = 'warning',
 	Danger  = 'danger',
+	Pending = 'pending',
 }
 
 export interface ConfirmDelOptions {
@@ -28,4 +31,11 @@ export interface StatusDotProps {
 export interface BreadcrumbsProps {
 	title: string;
 	sub?: string | null | undefined;
+}
+
+export interface ActionMenuItem {
+	label:     string;
+	icon?:     Component;
+	onClick:   () => void;
+	disabled?: boolean;
 }

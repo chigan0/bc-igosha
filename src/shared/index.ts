@@ -7,3 +7,4 @@ export * from "./lib/useClickOutside";
 export * from "./lib/useEntityAction";
 export * from "./lib/useLocale";
 export * from "./lib/formatUserName";
+export * from "./lib/masks";

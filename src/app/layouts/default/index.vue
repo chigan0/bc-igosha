@@ -106,7 +106,7 @@
         @scroll-to-top="scrollToTop"
     />
 
-	<div class="layout flex" ref="layoutRef" :class="{ 'no-sidebar': route.meta.noSidebar }">
+	<div class="layout flex" ref="layoutRef" :class="{ 'no-sidebar': route.meta.noSidebar, 'no-footer': route.meta.noFooter }">
 		<aside v-if="!route.meta.noSidebar" class="sidebar flex-col" :class="{'sidebar-min': miniSidebarState, 'sidebar-mobile-open': mobileMenuOpen}" :style="sidebarCssVars">
 			<div class="sidebar-logo sidebar-container flex-between-y-center">
 				<logo-block 
@@ -152,7 +152,7 @@
 					</div>
 				</div>
 
-				<footer class="footer sub-text--500 w-100">
+				<footer v-if="!route.meta.noFooter" class="footer sub-text--500 w-100">
 					<div class="container-padding">
 						<div class="flex-between-y-center gap-12 footer__desc-bl">
 							<p class="font-0d875">{{ APP.copyright }}</p>
@@ -163,8 +163,8 @@
 
 						<div class="mobile-bar flex-between-y-center">
 							<ul class="mobile-bar__items">
-								<div 
-									class="mobile-bar-item" 
+								<div
+									class="mobile-bar-item"
 									@click="mobileMenuOpen = !mobileMenuOpen"
 								>
 									<bars-3-icon class="icon size-6"/>
@@ -216,6 +216,10 @@
 		--sidebar-hidden-layer: 50px;
 		--color-secondary: #A7A7A7;
 		--footer-height: 60px;
+	}
+
+	.layout.no-footer {
+		--footer-height: 0px;
 	}
 
 	/* --- Utility Containers --- */

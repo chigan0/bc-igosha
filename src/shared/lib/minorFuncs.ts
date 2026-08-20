@@ -84,6 +84,14 @@ export function mediaUrl(path: string | null | undefined, fallback?: string): st
 	return path;
 }
 
+/**
+ * Открывает путь в новой вкладке (относительно текущего origin).
+ * @param path - путь с query-параметрами, напр. "/applications/review?applications_opened_row=..."
+ */
+export function openInNewTab(path: string): void {
+	window.open(`${window.location.origin}${path}`, '_blank');
+}
+
 
 export const useShare = () => {
 	const shareToPlatform = (platform: 'whatsapp' | 'telegram', message: string, url: string) => {
@@ -95,7 +103,7 @@ export const useShare = () => {
 			shareUrl = `https://t.me/share/url?url=${encodeURIComponent(url)}&text=${encodeURIComponent(message)}`
 		}
 
-		window.open(shareUrl, '_blank')
+		open(shareUrl, '_blank')
 	}
 
 	return {

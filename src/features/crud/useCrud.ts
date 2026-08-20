@@ -20,6 +20,9 @@ export interface CrudOptions<T> {
 	apiPath: string;
 	entity: string;
 	skipPermissions?: boolean;
+	/** Анонимные эндпоинты (без access_token) — пропускает ожидание загрузки
+	 *  профиля пользователя, см. RequestOptions.skipAuth в useRequest. */
+	skipAuth?: boolean;
 	mapItem?: (raw: any) => T;
 	onError?: (error: RequestError) => void;
 	methods?: Partial<Record<CrudMethod, MethodConfig>> & Record<string, MethodConfig>;
@@ -31,7 +34,7 @@ type QueryParams = Record<string, unknown>;
 // ===== Composable =====
 
 export function useCrud<T extends { uuid: string }, TList extends { uuid: string } = T, TCreate = Record<string, unknown>, TUpdate = Partial<TCreate>>(options: CrudOptions<T>) {
-	const { apiPath, entity, skipPermissions = false, mapItem, onError, methods = {}, group } = options;
+	const { apiPath, entity, skipPermissions = false, skipAuth = false, mapItem, onError, methods = {}, group } = options;
 	const { request, error, errorStatus, clearError, checkPermission } = useRequest();
 
 	// ===== Default method configs =====
@@ -104,6 +107,7 @@ export function useCrud<T extends { uuid: string }, TList extends { uuid: string
 		permission: getConfig(method).permissions,
 		onError,
 		group,
+		skipAuth,
 	});
 
 	// ===== CRUD =====

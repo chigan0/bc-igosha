@@ -14,6 +14,10 @@ export interface RequestOptions {
 	permission?: string | string[];
 	onError?: (error: RequestError) => void;
 	group?: string;
+	/** Пропустить ожидание userStore.pending — для анонимных запросов (например,
+	 *  QR-флоу по code), где профиль пользователя никогда не грузится и pending
+	 *  висит в true навсегда, блокируя запрос без единой ошибки. */
+	skipAuth?: boolean;
 }
 
 export function useRequest() {
@@ -55,7 +59,7 @@ export function useRequest() {
 		fallback: R,
 		options?: RequestOptions,
 	): Promise<R> => {
-		await until(() => !userStore.pending);
+		if (!options?.skipAuth) await until(() => !userStore.pending);
 		if (!checkPermission(options?.permission)) return fallback;
 
 		pendingRef.value = true;

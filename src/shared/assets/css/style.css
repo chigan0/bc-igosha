@@ -18,6 +18,8 @@ input::placeholder{
 	--color-brand: #2D3277;
 	--color-brand-dark: #171B4B;
 	--color-brand-10: #0057A81A;
+	--color-brand-2: #676CC3;
+	--sidebar-active-color: var(--color-brand-2);
 
 	/* Primary — интерактив: кнопки, ссылки, фокусы */
 	--color-primary: #4769F2;
@@ -37,7 +39,7 @@ input::placeholder{
 	--color-soft-gray: #B5B5C3;
 
 	/* Status (forms, validation) */
-	--color-error: #E36161;
+	--color-error: #DC2626;
 	--color-red: #B13A3C;
 	--color-success: #059669;
 
@@ -65,7 +67,8 @@ input::placeholder{
 	--gray-100: #EAEAEA;
 	--gray-200: #DCDCDC;
 	--gray-400: #C0C7D2;
-	--gray-500: #6B7280; 
+	--gray-500: #6B7280;
+	--gray-500-1: #6b7280; 
 	--gray-600: #A7A7A7;
 	--gray-700: #667780;
 	--gray-750: #696A78;
@@ -166,6 +169,12 @@ input, button, input::placeholder { font-size: var(--font-size-base); }
 	color: var(--color-sub-shade1);
 }
 
+.unset-btn-style{
+	padding: 0;
+	background: unset;
+	border: unset;
+	color: black;
+}
 
 .btn-xs {
 	padding: var(--btn-padding-xs);
@@ -237,6 +246,20 @@ input, button, input::placeholder { font-size: var(--font-size-base); }
 	border-color: var(--gray-700);
 }
 
+/* Пунктирная обводка — под "добавить запись". Без padding/font-size —
+   размер задаётся через btn-xs/sm/md/lg/xl рядом. */
+.btn-outline-dashed {
+	border: 1px dashed var(--color-primary);
+	color: var(--color-primary);
+	background-color: transparent;
+	transition: background .15s, border-style .15s;
+}
+
+.btn-outline-dashed:hover {
+	background-color: var(--color-brand-10, #eff3ff);
+	border-style: solid;
+}
+
 .btn-primary {
 	background-color: var(--color-brand);
 	color: var(--color-white);
@@ -258,6 +281,29 @@ input, button, input::placeholder { font-size: var(--font-size-base); }
 	background-color: unset;
 	/* border-color: var(--color-secondary); */
 	color: var(--color-primary-accent);
+}
+
+.btn-danger {
+	background-color: var(--color-danger);
+	color: var(--color-white);
+	border: 1px solid var(--color-danger);
+}
+
+.btn-danger:hover {
+	background-color: unset;
+	color: var(--color-danger);
+}
+
+.btn-danger-outline {
+	border: 1px solid var(--color-danger);
+	color: var(--color-danger);
+	background-color: transparent;
+}
+
+.btn-danger-outline:hover {
+	background-color: var(--color-danger);
+	color: var(--color-white);
+	border-color: var(--color-danger);
 }
 
 

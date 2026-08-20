@@ -72,7 +72,7 @@
 		@close:trigger="endConfirm(false)"
 	>
 		<template #head>
-			<div class="flex-col gap-4">
+			<div class="flex-col gap-8">
 				<h3>{{ t('shared.deleteRecord') }}</h3>
 				<span class="font-0d875 confirm-del__subtitle">
 					{{ t('shared.deleteRecordSub') }}
@@ -81,10 +81,12 @@
 		</template>
 
 		<template #default>
-			<div class="grow-1 flex-center text-center">
-				<p class="font-1d15">
-					{{ t('shared.deleteRecordMsg', { name: entityTitle }) }}
-				</p>
+			<div class="grow-1 flex-center text-center confirm-del__text-block">
+				<i18n-t keypath="shared.deleteRecordMsg" tag="p" class="font-1d15 confirm-del__text">
+					<template #name>
+						<span class="confirm-del__entity font-900">{{ entityTitle }}</span>
+					</template>
+				</i18n-t>
 			</div>
 		</template>
 
@@ -99,17 +101,28 @@
 
 <style scoped>
 	.confirm-del__subtitle {
-		color: var(--color-primary-muted, #8893BD);
+		color: var(--gray-500);
 	}
 
 	.confirm-del__btn {
-		background: var(--color-red, #DC2626);
+		background: var(--color-danger, #DC2626);
 		color: #fff;
-		border: 1px solid var(--color-red, #DC2626);
+		border: 1px solid var(--color-danger, #DC2626);
 	}
 
 	.confirm-del__btn:hover {
 		background: transparent;
-		color: var(--color-red, #DC2626);
+		color: var(--color-danger, #DC2626);
+	}
+
+	.confirm-del__text-block{
+		line-height: 130%;
+		min-height: 80px;
+		overflow: visible;
+	}
+
+	.confirm-del__entity {
+		display: block;
+		color: var(--color-danger, #DC2626);
 	}
 </style>
