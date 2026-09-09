@@ -1,5 +1,3 @@
-import "@bibizyanki/bc-vue-ui/src/assets/css/reset.css";
-import "@bibizyanki/bc-vue-ui/src/assets/css/bibizyanki_utils.css";
 import "@core/shared/assets/css/fonts.css";
 import "@core/shared/assets/css/style.css";
 import "@core/shared/assets/css/responsive.css";
@@ -10,8 +8,8 @@ import type { Router, RouteRecordRaw, RouteLocationNormalized, RouteLocationRaw 
 
 import App from './App.vue';
 import i18n from './app/i18n';
-import { createCoreRouter } from './app/router';
 import { initBcUi } from '@bibizyanki/bc-vue-ui';
+import { createCoreRouter } from './app/router';
 import { vCan, vCant } from './entities/session';
 import { APP, type AppConfig } from '@core/shared/config/app.config';
 import { API_PATHS } from '@core/shared/config/api.config';
@@ -30,9 +28,10 @@ interface BootstrapOptions {
 	setupApp?: (app: VueApp) => void
 }
 
-export function bootstrap(options: BootstrapOptions) {
+export async function bootstrap(options: BootstrapOptions) {
 	if (!options.app?.name || !options.app?.brand)
 		throw new Error('[bootstrap] options.app (name, brand) is required');
+
 	if (!options.sidebarSections)
 		throw new Error('[bootstrap] options.sidebarSections is required');
 
@@ -53,7 +52,9 @@ export function bootstrap(options: BootstrapOptions) {
 	app.use(pinia);
 	app.use(router);
 	app.use(i18n);
-	initBcUi({ i18n });
+	
+	await initBcUi({ i18n });
+	
 	app.directive('can', vCan);
 	app.directive('cant', vCant);
 

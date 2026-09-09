@@ -1,3 +1,0 @@
-[submodule "packages/bc-vue-ui"]
-	path = packages/bc-vue-ui
-	url = git@github.com:chigan0/bc-vue-ui.git
