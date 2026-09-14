@@ -34,7 +34,7 @@
     .to-top-btn { 
         --percent: 0%;
         position: fixed;
-        background: var(--gray-100);
+        background: var(--grey-100);
         bottom: 0;
         right: 0;
         transform: translate(-100%, -100%);
@@ -54,7 +54,7 @@
         width: 100%;
         height: 100%;
         border-radius: 16px;
-        background: linear-gradient(to right, var(--color-brand-dark) var(--percent, 0%), transparent var(--percent, 0%));
+        background: linear-gradient(to right, var(--color-primary-600) var(--percent, 0%), transparent var(--percent, 0%));
         box-sizing: border-box;
         pointer-events: none;
     }
@@ -65,14 +65,14 @@
         width: 90%;
         height: 90%;
         border-radius: 16px;
-        background-color: var(--gray-100);
+        background-color: var(--grey-100);
     }
     .to-top-btn > svg{
         position: absolute;
         z-index: 16;
         width: 18px;
         height: 18px;
-        color: var(--color-brand-dark);
+        color: var(--color-primary-600);
     }
 
 	.fade-enter-active,

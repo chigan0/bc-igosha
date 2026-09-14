@@ -1,0 +1,35 @@
+{
+	"compilerOptions": {
+		"moduleResolution": "bundler",
+		"module": "ESNext",
+		"target": "ESNext",
+		"lib": ["ESNext", "DOM", "DOM.Iterable"],
+		"strict": true,
+		"skipLibCheck": true,
+		"resolveJsonModule": true,
+		"noEmit": true,
+
+		"paths": {
+			"@core/*": ["./src/*"],
+			"@bibizyanki/bc-vue-ui": [
+				"./packages/bc-vue-ui/index.ts"
+			],
+			"@bibizyanki/bc-vue-ui/vite": [
+				"./packages/bc-vue-ui/config/vite-plugin.ts"
+			]
+		},
+		"types": ["node"]
+	},
+	"include": [
+		"env.d.ts",
+		"src",
+		"packages/bc-vue-ui/index.ts",
+		"vite.config.ts",
+		"vitest.config.ts",
+		"aliases.ts",
+		"config/**/*.ts",
+		"playground/**/*.ts",
+		"playground/**/*.vue",
+		"tests/**/*.ts"
+	]
+}

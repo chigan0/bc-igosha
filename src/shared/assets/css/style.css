@@ -1,3 +1,14 @@
+/*
+	Очередь каскадных слоёв. Объявлена здесь (style.css грузится первым в bootstrap),
+	поэтому порядок фиксирован независимо от того, когда initBcUi() подтянет CSS кита:
+	bc.reset < bc.theme < app.
+	bibizyanki_utils.css — ВНЕ слоёв (unlayered), поэтому утилиты бьют любой слой,
+	включая app и element-стили здесь (h1..h6, button, a).
+*/
+@layer bc.reset, bc.theme, app;
+
+@layer app {
+
 *,
 input,
 input::placeholder{
@@ -5,108 +16,120 @@ input::placeholder{
 	font-family: 'Manrope', 'Inter', 'Nunito', sans-serif;
 }
 
+/*
+	Общие токены (--color-primary-500/primary/secondary/white/background/danger/…,
+	--gray-*, --btn-padding-*, --btn-font-*, --font-size-base) приходят из
+	theme.css кита — грузится в initBcUi(). Здесь только то, чего у кита нет.
+*/
 :root{
-	font-size: 16px;
+	font-size: 16px; 
+
+	/* Типографика — своя шкала (у кита только --font-size-base) */
 	--font-size-xs: 0.75rem;  /* 12px */
 	--font-size-sm: 0.875rem; /* 14px */
-	--font-size-base: clamp(0.9rem, 1vw + 0.5rem, 1rem);
 	--font-size-lg: 1.25rem;  /* 20px */
 	--font-size-xl: 1.5rem;   /* 24px */
 	--font-size-2xl: 2rem;    /* 32px */
-	
-	/* Brand — айдентика, фоны, logo, sidebar */
-	--color-brand: #2D3277;
-	--color-brand-dark: #171B4B;
-	--color-brand-10: #0057A81A;
-	--color-brand-2: #676CC3;
-	--sidebar-active-color: var(--color-brand-2);
 
-	/* Primary — интерактив: кнопки, ссылки, фокусы */
-	--color-primary: #4769F2;
-	--color-primary-accent: #4047A6;
-	--color-primary-muted: #8893BD;
+	/* Brand — доп. оттенки */
+	--color-primary-500-10: #0057A81A;
+	--color-primary-500-2: #676CC3;
 
-	/* Secondary — текст второго уровня, подписи */
-	--color-secondary: #2D3277;
+	/* Sidebar */
+	--sidebar-active-color: var(--color-primary-500-2);
+	--color-sidebar-bg: #1C1B22;
 
-	/* Neutral */
-	--color-white: #ffffff;
-	--color-background: #191A20;
+	/* Secondary sidebar (см. app/layouts/default/components/SecondarySidebar.vue) */
+	--secondary-sidebar-padding: 32px 12px;
+	--secondary-sidebar-title-color: var(--color-black);
+	--secondary-sidebar-item-radius: var(--radius-base);
+	--secondary-sidebar-item-padding: 8px;
+	--secondary-sidebar-item-font-size: .8125rem;
+	--secondary-sidebar-item-line-height: 20px;
+	--secondary-sidebar-item-color: var(--color-black);
+	--secondary-sidebar-hover-bg: var(--grey-50);
+	--secondary-sidebar-active-bg: #0000001A;
+	--secondary-sidebar-scrollbar-thumb: var(--grey-400);
+	--secondary-sidebar-scrollbar-thumb-hover: var(--grey-500);
+
+	/* Neutral — доп. */
 	--color-background-alt: #F8F8FA;
 	--color-neutral-900: #47484E;
 	--color-light-blue-gray: #DFE2F0;
 	--color-silver: #CBCFE0;
 	--color-soft-gray: #B5B5C3;
+	--color-blue-400: #60a5fa;
 
-	/* Status (forms, validation) */
-	--color-error: #DC2626;
-	--color-red: #B13A3C;
-	--color-success: #059669;
-
-	/* Semantic action colors — статусы, кнопки действий */
-	--color-danger:       #DC2626;
+	/* Semantic *-bg / доп. статусы (у кита нет) */
+	--color-amber:        #D97706;
 	--color-danger-bg:    #FEE2E2;
-	--color-warning:      #B45309;
 	--color-warning-bg:   #FEF3C7;
-	--color-info:         #1D4ED8;
 	--color-info-bg:      #DBEAFE;
 	--color-success-dark: #15803D;
 	--color-success-bg:   #DCFCE7;
 	--color-muted:        #4B5563;
 	--color-muted-bg:     #E5E7EB;
 	--color-neutral:      #6B7280;
-	--color-neutral-bg:   #F3F4F6;
 	--color-violet:       #6D28D9;
 	--color-violet-bg:    #EDE9FE;
 
-	/* Sub colors */
-	--color-sub-shade1: #8C8A98;
-	--color-blue-400: #60a5fa;
-	--gray-25: #F2F6F8;
-	--gray-50:  #E5ECEF;
-	--gray-100: #EAEAEA;
-	--gray-200: #DCDCDC;
-	--gray-400: #C0C7D2;
-	--gray-500: #6B7280;
-	--gray-500-1: #6b7280; 
-	--gray-600: #A7A7A7;
-	--gray-700: #667780;
-	--gray-750: #696A78;
-	--gray-950: #15141A;
-
-	/* Button paddings */
-	--btn-padding-xs: 4px 10px;
-	--btn-padding-sm: 8px 14px;
-	--btn-padding-md: 10px 18px; /* базовый */
-	--btn-padding-lg: 14px 22px;
-	--btn-padding-xl: 18px 26px;
-
-	/* Button radius */
-	--btn-radius: 12px;
-
-	/* Button font sizes */
-	--btn-font-xs: 0.75rem;
-	--btn-font-sm: 0.875rem;
-	--btn-font-md: 1rem;
-	--btn-font-lg: 1.125rem;
-	--btn-font-xl: 1.25rem;
-
+	/* Радиусы */
 	--radius-base: 8px;
-	--color-sidebar-bg: #1C1B22;
-	/* ======================
-			Z index
-	========================= */
+
+	/* Дефолты кнопки — читаются в element-правиле button {} ниже */
+	--btn-radius: 8px;
+	--btn-weight: 500;
+	--btn-width: max-content;
+
+	/* BC Styles */
+	--container-radius: 12px;
+	--container-padding: 4px;
+	--bc-ll-font-size: 1rem;
+	/* --active-bg: var(--) */
 }
 
-/* [data-theme="dark"] {
-  --color-bg: #191A20;
-  --color-text: #F8F8FA;
-  --color-primary: #8893BD;
-} */
+/*
+	Единая шкала паддингов для полей форм (input, dropdown, дальше — больше видов).
+	Один класс-модификатор сразу настраивает переменные всех полей разом — новому
+	виду поля достаточно добавить сюда свою --<component>-padding-* строку.
+*/
+.field-sm {
+	--bc-input-padding-y: 6px;
+	--bc-input-padding-x: 10px;
+	--dropdown-padding: 6px 10px;
+	--dropdown-item-padding: 6px;
+	--dropdown-height: 38px;
+	--bc-ms-min-height: 38px;
+	--dropdown-min-height: 38px;
+}
 
+.field-md {
+	--bc-input-padding-y: 12px;
+	--bc-input-padding-x: 14px;
+	--dropdown-padding: 8px 14px;
+	--dropdown-item-padding: 12px;
+	--bc-ms-padding: 8px 14px;
+	--dropdown-height: 38px;
+	--bc-ms-min-height: 38px;
+	--dropdown-min-height: 38px;
+}
+
+.field-lg {
+	--bc-input-padding-y: 14px;
+	--bc-input-padding-x: 18px;
+	--dropdown-item-padding: 16px;
+	--dropdown-padding: 12px 18px;
+	--dropdown-height: 40px;
+	--bc-ms-min-height: 40px;
+	--dropdown-min-height: 38px;
+}
+
+.input {
+	--bc-input-font-weight: 500;
+}
 
 body{
-	background-color: var(--color-sidebar-bg);
+	background-color: var(--color-sidebar-bg) !important;
 	overflow-x: hidden;
 	scroll-behavior: smooth;
 }
@@ -114,47 +137,49 @@ body{
 h1 {
 	font-size: 2.25rem; /* ~36px */
 	line-height: 125%;
+	font-weight: 600;
 }
 
 h2 {
 	font-size: 2rem; /* ~30px */
 	line-height: 145%;
+	font-weight: 600;
 }
 
 h3 {
 	font-size: 1.625rem; /* ~24px */
 	line-height: 145%;
+	font-weight: 600;
 }
 
 h4 {
 	font-size: 1.25rem; /* ~20px */
 	line-height: 150%;
+	font-weight: 600;
 }
 
 h5 {
 	font-size: 1rem; /* ~16px */
 	line-height: 125%;
+	font-weight: 600;
 }
 
 h6 {
 	font-size: 0.875rem; /* ~14px */
 	line-height: 150%;
+	font-weight: 600;
+}
+
+a, p, span{
+	line-height: 130%;
 }
 
 a{
-	color: var(--color-primary);
-}
-
-.sub-text {
-	color: var(--gray-750);
+	color: var(--color-primary-600);
 }
 
 .sub-text--500{
-	color: var(--gray-500);
-}
-
-.sub-text--600 {
-	color: var(--gray-600);
+	color: var(--grey-500);
 }
 
 .content-block{
@@ -169,152 +194,6 @@ input, button, input::placeholder { font-size: var(--font-size-base); }
 	color: var(--color-sub-shade1);
 }
 
-.unset-btn-style{
-	padding: 0;
-	background: unset;
-	border: unset;
-	color: black;
-}
-
-.btn-xs {
-	padding: var(--btn-padding-xs);
-	font-size: var(--btn-font-xs);
-}
-
-.btn-sm {
-	padding: var(--btn-padding-sm);
-	font-size: var(--btn-font-sm);
-}
-
-.btn-md {
-	padding: var(--btn-padding-md);
-	font-size: var(--btn-font-md);
-}
-
-.btn-lg {
-	padding: var(--btn-padding-lg);
-	font-size: var(--btn-font-lg);
-}
-
-.btn-xl {
-	padding: var(--btn-padding-xl);
-	font-size: var(--btn-font-xl);
-}
-
-.btn-cl-white{
-	color: var(--color-white);
-	transition: all .3s;
-	border-color: unset;
-}
-
-.btn-cl-white:hover{
-	opacity: .65;
-}
-
-.btn-outline {
-	border: 1px solid var(--color-primary);
-	color: var(--color-primary);
-	background-color: transparent;
-}
-
-.btn-outline:hover {
-	background-color: var(--color-primary-muted);
-	color: var(--color-white);
-	border-color: var(--color-primary-muted);
-}
-
-.btn-outline-blue {
-	border: 1px solid var(--color-blue-400);
-	color: var(--color-blue-400);
-	background-color: transparent;
-}
-
-.btn-outline-blue:hover {
-	background-color: var(--color-blue-400);
-	color: var(--color-white);
-	border-color: var(--color-blue-400);
-}
-
-.btn-outline-secondary {
-	border: 1px solid var(--gray-500);
-	color: var(--gray-700);
-}
-
-.btn-outline-secondary:hover {
-	background-color: var(--gray-100);
-	color: var(--gray-950);
-	border-color: var(--gray-700);
-}
-
-/* Пунктирная обводка — под "добавить запись". Без padding/font-size —
-   размер задаётся через btn-xs/sm/md/lg/xl рядом. */
-.btn-outline-dashed {
-	border: 1px dashed var(--color-primary);
-	color: var(--color-primary);
-	background-color: transparent;
-	transition: background .15s, border-style .15s;
-}
-
-.btn-outline-dashed:hover {
-	background-color: var(--color-brand-10, #eff3ff);
-	border-style: solid;
-}
-
-.btn-primary {
-	background-color: var(--color-brand);
-	color: var(--color-white);
-	border: 1px solid var(--color-brand);
-}
-
-.btn-primary:hover {
-	background-color: unset;
-	color: var(--color-brand);
-}
-
-.btn-primary-accent {
-	background-color: var(--color-primary-accent);
-	color: var(--color-white);
-	border: 1px solid var(--color-primary-accent);
-}
-
-.btn-primary-accent:hover {
-	background-color: unset;
-	/* border-color: var(--color-secondary); */
-	color: var(--color-primary-accent);
-}
-
-.btn-danger {
-	background-color: var(--color-danger);
-	color: var(--color-white);
-	border: 1px solid var(--color-danger);
-}
-
-.btn-danger:hover {
-	background-color: unset;
-	color: var(--color-danger);
-}
-
-.btn-danger-outline {
-	border: 1px solid var(--color-danger);
-	color: var(--color-danger);
-	background-color: transparent;
-}
-
-.btn-danger-outline:hover {
-	background-color: var(--color-danger);
-	color: var(--color-white);
-	border-color: var(--color-danger);
-}
-
-
-/* :is(h1, h2, h3, h4, h5, h6){ color: var(--color-background); } */
-
-.container{
-	padding: 0 16px;
-	margin: 0 auto;
-	width: 100%;
-}
-
 .main{
 	margin: 0 auto;
 	width: 100%;
@@ -322,35 +201,68 @@ input, button, input::placeholder { font-size: var(--font-size-base); }
 	overflow-x: hidden;
 }
 
-.brand-tabs{
-	--active-bg: var(--color-brand-dark);
-}
-
-.small-tabs{
-	--font-size: .875rem;
-	--item-padding: 8px 18px;
-}
-
-:is(
-	.container
-){
-	max-width: 1440px;
-}
-
-/* ============================================== 
+/* ==============================================
 				Butoons styles 
    ============================================== 
 */
 
 button{
-	font-weight: 500;
-	padding: 12px 16px;
-	border-radius: 12px;
-	/* font-size: 1rem; */
-	border: 1px solid var(--color-secondary);
-	color: var(--color-secondary);
+	font-weight: var(--btn-weight);
+	/* padding: 12px 16px; */
+	border-radius: var(--btn-radius);
+	border: 1px solid var(--color-primary-600);
+	color: var(--color-primary-600);
 	text-align: center;
-	width: max-content;
+	width: var(--btn-width);
+}
+
+.btn{
+	padding: 8px 14px;
+}
+
+/*
+	Кнопки — 2 независимые оси:
+	  форма  — .btn-outline / .btn-fill (читают цвет из --btn-color)
+	  интент — .btn-danger / .btn-accept / .btn-neutral (только задают --btn-color)
+	Дефолт --btn-color — бренд. Комбинация: class="btn btn-fill btn-danger".
+*/
+
+/* Полая — прозрачный фон, обводка и текст в цвете интента. Вторичное действие. */
+.btn-outline{
+	background: transparent;
+	border-color: var(--btn-color, var(--color-primary-600));
+	color: var(--btn-color, var(--color-primary-600));
+	transition: background .15s ease;
+
+	&:hover{
+		background: color-mix(in srgb, var(--btn-color, var(--color-primary-600)) 10%, transparent);
+	}
+}
+
+/* С заливкой — сплошной фон в цвете интента, светлый текст. Основное действие.
+   Бордер того же цвета — размер совпадает с .btn-outline. */
+.btn-fill{
+	background: var(--btn-color, var(--color-primary-600));
+	border-color: var(--btn-color, var(--color-primary-600));
+	color: var(--color-white);
+	transition: opacity .15s ease;
+
+	&:hover{
+		opacity: .9;
+	}
+}
+
+/* Интенты — только цвет, форма любая */
+.btn-danger  { --btn-color: var(--color-danger); }
+.btn-accept  { --btn-color: var(--color-success); }
+.btn-warning { --btn-color: var(--color-warning); }
+.btn-info    { --btn-color: var(--color-info); }
+.btn-amber   { --btn-color: var(--color-amber); }
+.btn-neutral { --btn-color: var(--grey-500); }
+
+/* Модификатор — убрать бордер. Ставится поверх любого варианта. */
+.btn-borderless{
+	border: none;
 }
 
 /* =================================
@@ -361,13 +273,82 @@ button{
 	padding: 18px 48px;
 }
 
-.prose p {
-  color: var(--black); /* или твой основной цвет текста */
+/* =================================
+			Section anchors
+=================================== */
+
+/* Заголовки-разделы с кликабельной «#» (пара к useSectionAnchor).
+   .anchor — на самом заголовке: отступ, чтобы после scrollIntoView
+   контент не липнул к верхнему краю скролл-контейнера. */
+.anchor{
+	scroll-margin-top: 24px;
 }
 
-.prose time,
-.prose span {
-  color: var(--gray-700); /* или твой суб-цвет */
+/* Сама «#» — приглушена, подсвечивается на ховер, чтобы читалась
+   как вспомогательный элемент, а не часть заголовка. */
+.anchor__hash{
+	color: var(--grey-400);
+	text-decoration: none;
+	transition: color .15s ease;
+}
+
+.anchor__hash:hover{
+	color: var(--color-primary-600);
+}
+
+/* =================================
+			Doc — текстовый блок (описание, доки, UI Kit)
+=================================== */
+
+/*
+	Форматирование прозы: текст + список + инлайн-код + акцент.
+	Настраивается переменными на .doc — значения ниже дефолтные:
+	  --doc-color       цвет текста (p / li)
+	  --doc-size        размер текста
+	  --doc-measure     макс. длина строки (ch ≈ символов), «none» чтобы снять
+	  --doc-code-bg     фон инлайн-кода
+	  --doc-code-border бордер инлайн-кода
+	Пример: <div class="doc" style="--doc-color:#333; --doc-size:1rem; --doc-measure:none">
+*/
+.doc{
+	--doc-color:       var(--grey-700);
+	--doc-size:        .9rem;
+	--doc-measure:     68ch;
+	--doc-code-bg:     var(--grey-25);
+	--doc-code-border: var(--grey-100);
+
+	display: flex;
+	flex-direction: column;
+	gap: 10px;
+	max-width: var(--doc-measure);
+}
+
+.doc :is(p, li){
+	font-size: var(--doc-size);
+	line-height: 1.6;
+	color: var(--doc-color);
+}
+
+.doc ul{
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+	margin: 0;
+	padding-left: 18px;
+	list-style: disc;
+}
+
+.doc code{
+	font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+	font-size: .84em;
+	background: var(--doc-code-bg);
+	border: 1px solid var(--doc-code-border);
+	border-radius: 5px;
+	padding: .1em .38em;
+}
+
+.doc b{
+	color: var(--color-primary-600);
 }
 
 
@@ -384,22 +365,6 @@ button{
 .v-enter-from,
 .v-leave-to {
 	opacity: 0;
-}
-
-/* transition: enter */
-.slide-up-enter-from,
-.slide-up-leave-to {
-	transform: translateY(100%);
-}
-
-.slide-up-enter-active,
-.slide-up-leave-active {
-	transition: transform 0.35s ease;
-}
-
-.slide-up-enter-to,
-.slide-up-leave-from {
-	transform: translateY(0%);
 }
 
 .list-enter-active,
@@ -425,3 +390,6 @@ button{
 		padding: 14px 1rem;
 	}
 }
+
+}
+

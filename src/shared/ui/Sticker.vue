@@ -30,7 +30,7 @@
 
 	.sticker--info {
 		--sticker-bg: #DBEAFE;
-		--sticker-cl: #2563EB;
+		--sticker-cl: var(--color-primary-600);
 	}
 
 	.sticker--success {

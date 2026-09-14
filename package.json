@@ -1,8 +1,31 @@
 {
   "name": "bc-igosha",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "private": true,
   "type": "module",
+  "exports": {
+    "./vite": "./config/vite-plugin.ts",
+    "./vite-preloader": "./config/vite-plugin-preloader.ts",
+    "./aliases": "./aliases.ts"
+  },
+  "files": [
+    "src",
+    "config",
+    "aliases.ts",
+    "env.d.ts",
+    "README.md"
+  ],
+	"scripts": {
+		"dev": "vite",
+		"build": "vite build",
+		"preview": "vite preview",
+		"test": "vitest",
+		"test:run": "vitest run"
+	},
+  "dependencies": {
+    "@bibizyanki/bc-vue-ui": "file:./packages/bc-vue-ui"
+  },
+
   "peerDependencies": {
     "@heroicons/vue": "^2.2.0",
     "axios": "^1.11.0",
@@ -10,5 +33,24 @@
     "vue": "^3.5.0",
     "vue-i18n": "^11.3.0",
     "vue-router": "^4.5.0"
-  }
-}
+  },
+  "devDependencies": {
+    "@heroicons/vue": "^2.0.0",
+    "@types/node": "^26.4.1",
+    "@vitejs/plugin-vue": "^6",
+    "@vitest/coverage-v8": "^3.2.7",
+    "@vue/test-utils": "^2",
+    "happy-dom": "^15",
+    "typescript": "^5",
+    "vite": "^7",
+    "vitest": "^3",
+    "vue": "^3.5.0",
+    "vue-i18n": "^11.0.0",
+    "vue-router": "^5.3.1",
+    "vue-tsc": "^2"
+  },
+	"allowScripts": {
+		"esbuild@0.25.12": true,
+		"esbuild@0.21.5": true
+	}
+} 

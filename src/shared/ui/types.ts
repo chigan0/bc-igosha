@@ -11,6 +11,11 @@ export enum StickerTheme {
 	Pending = 'pending',
 }
 
+export interface PageFrameProps {
+	enableBreadcrumbs?: boolean 
+	breadcrumbsParams?: BreadcrumbsProps | null
+}
+
 export interface ConfirmDelOptions {
 	title?: string | null;
 	autoClose?: boolean;
@@ -29,8 +34,16 @@ export interface StatusDotProps {
 }
 
 export interface BreadcrumbsProps {
-	title: string;
-	sub?: string | null | undefined;
+	title?: string | null;
+	/** Переопределяет текст справа от шеврона (по умолчанию — activeItem.title из sidebarConfig) */
+	location?: string | null;
+	description?: string | null;
+	singleTitle?: string | null;
+	singleTitlePending?: boolean;
+	/** Скелетон для строки title → location (пропсы приходят асинхронно — из fetchOne и т.п.) */
+	titlePending?: boolean;
+	/** Переопределяет иконку слева (по умолчанию — activeItem.icon из sidebarConfig) */
+	icon?: Component | null;
 }
 
 export interface ActionMenuItem {

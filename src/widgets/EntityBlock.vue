@@ -57,7 +57,7 @@
 
 	.entity__row-btn{
 		font-size: 1rem;
-		border-color: var(--color-primary);
-		/* color: var(--color-primary); */
+		border-color: var(--color-primary-600);
+		/* color: var(--color-primary-600); */
 	}
 </style>

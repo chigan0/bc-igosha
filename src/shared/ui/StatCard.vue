@@ -22,7 +22,7 @@
 
 <style scoped>
 	.stat-card {
-		border: 1px solid var(--gray-50);
+		border: 1px solid var(--grey-50);
 		background: var(--color-white);
 		min-width: 180px;
 		flex: 1;

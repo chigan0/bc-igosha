@@ -79,7 +79,7 @@
 
 				<div class="user-action flex-center">
 					<bc-dots-btn class="user-action__more-btn" @click="menuOpen = !menuOpen"></bc-dots-btn>
-				</div>
+				</div> 
 			</template>
 
 			<template v-else>
@@ -95,7 +95,7 @@
 				</Transition>
 
 				<div class="user-avatar user-avatar--guest flex-center">
-					<UserCircleIcon class="icon size-28" />
+					<UserCircleIcon class="icon size-28" /> 
 				</div>
 				<div class="user-info grow-1 flex-col gap-4">
 					<h6>{{ t('shared.guest') }}</h6>
@@ -135,6 +135,13 @@
 		position: relative;
 	}
 
+	.user-avatar{
+		width: 42px;
+		height: 42px;
+		background: var(--color-white);
+		border-radius: 50%;
+	}
+
 	.user-info{
 		width: 20px;
 		color: var(--color-white);
@@ -167,7 +174,7 @@
 	}
 
 	.menu-item:hover{
-		background: var(--gray-50);
+		background: var(--grey-50);
 	}
 
 
@@ -188,11 +195,11 @@
 	}
 
 	.user-action__more-btn{
-		--bg-cl: #131415;
-		--brd-cl: #131415;
-		--dot-cl: #fff;
-		--w: 20px;
-		--h: 20px
+		--bc-dots-btn-bg: #131415;
+		--bc-dots-btn-border: #131415;
+		--bc-dots-btn-dot-cl: #fff;
+		/* --bc-dots-btn-w: 20px;
+		--bc-dots-btn-h: 20px */
 	}
 
 	/* User menu */

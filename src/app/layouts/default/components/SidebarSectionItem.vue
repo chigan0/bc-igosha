@@ -32,7 +32,7 @@
 	}
 
 	.section-item{
-		color: var(--gray-100);
+		color: var(--grey-100);
 		font-weight: 500;
 		transition: background var(--sidebar-transition, .3s);
 		display: block;
@@ -74,6 +74,6 @@
 	}
 
 	.section-item a{
-		color: var(--gray-100);
+		color: var(--grey-100);
 	}
 </style>

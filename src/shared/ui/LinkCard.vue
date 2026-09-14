@@ -73,7 +73,7 @@
 	}
 
 	.link-card__sub{
-		color: var(--gray-500-1);
+		color: var(--grey-500-1);
 	}
 
 	.link-card__go-to{
@@ -81,7 +81,7 @@
 		padding: 0;
 		cursor: pointer;
 		border-radius: 50%;
-		background-color: var(--gray-100);
+		background-color: var(--grey-100);
 		width: var(--link-card-go-to-size, 40px);
 		height: var(--link-card-go-to-size, 40px);
 		color: black;

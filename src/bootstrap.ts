@@ -8,9 +8,9 @@ import type { Router, RouteRecordRaw, RouteLocationNormalized, RouteLocationRaw 
 
 import App from './App.vue';
 import i18n from './app/i18n';
-import { initBcUi } from '@bibizyanki/bc-vue-ui';
 import { createCoreRouter } from './app/router';
 import { vCan, vCant } from './entities/session';
+import { initBcUi } from '@bibizyanki/bc-vue-ui';
 import { APP, type AppConfig } from '@core/shared/config/app.config';
 import { API_PATHS } from '@core/shared/config/api.config';
 import { sidebarConfig } from '@core/shared/config/sidebar.config';

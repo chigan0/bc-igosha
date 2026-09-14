@@ -1,4 +1,5 @@
 import 'vue-router'
+import type { SecondarySidebarConfig } from './sidebar.type'
 
 declare module 'vue-router' {
 	interface RouteMeta {
@@ -16,6 +17,8 @@ declare module 'vue-router' {
 		noBreadcrumb?: boolean
 		/** Скрыть мобильный bottom-bar в футере (меню/лого/аватар) — сам footer с копирайтом остаётся */
 		noFooter?: boolean
+		/** Доп. секция навигации слева от контента (второй рельс после сайдбара) */
+		secondarySidebar?: SecondarySidebarConfig
 	}
 }
 

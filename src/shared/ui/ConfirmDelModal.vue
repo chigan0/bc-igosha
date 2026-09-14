@@ -101,7 +101,7 @@
 
 <style scoped>
 	.confirm-del__subtitle {
-		color: var(--gray-500);
+		color: var(--grey-500);
 	}
 
 	.confirm-del__btn {

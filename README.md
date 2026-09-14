@@ -1,6 +1,40 @@
 # bc-igosha — Core Dashboard
 
-Базовый шаблон дашборда для проектов. Содержит авторизацию, лейаут, роутинг, shared-утилиты и UI-библиотеку. Подключается как git submodule.
+Базовый каркас дашборда: авторизация, лейаут с сайдбаром (+ опциональный второй рельс
+навигации), роутинг с guard'ом на права, CRUD-хелперы, shared UI-компоненты и
+подключение UI-кита `@bibizyanki/bc-vue-ui`. Хостовый проект подключает `bc-igosha`
+как обычную npm-зависимость (`file:`) и вызывает один `bootstrap()`.
+
+---
+
+## Связь с bc-vue-ui
+
+`packages/bc-vue-ui` — **отдельный git-репозиторий** ([chigan0/bc-vue-ui](https://github.com/chigan0/bc-vue-ui)),
+физически лежащий внутри `bc-igosha` по тому же пути. Это не git submodule (`.gitmodules`
+нет) и не часть истории `bc-igosha` — `.gitignore` в корне явно исключает
+`/packages/bc-vue-ui/`, так что git самого `bc-igosha` эту папку не видит вообще.
+Коммитится и пушится bc-vue-ui из своей же директории, независимо:
+
+```bash
+cd packages/bc-vue-ui
+git add . && git commit -m "..." && git push
+```
+
+Для самого `bc-igosha` это просто обычная npm-зависимость:
+
+```json
+// package.json (bc-igosha)
+"dependencies": {
+  "@bibizyanki/bc-vue-ui": "file:./packages/bc-vue-ui"
+}
+```
+
+`bc-vue-ui` потребляется как исходник (`.ts`/`.vue`, без сборки), поэтому вместе с
+зависимостью используется его собственный Vite-плагин `@bibizyanki/bc-vue-ui/vite`
+(дедуп общих пиров — vue/vue-i18n/heroicons, исключение из `optimizeDeps`, чтобы Vite
+не пытался пребандлить `.vue`-файлы внутри зависимости). См. `bc-vue-ui/README.md` и
+`bc-vue-ui/CLAUDE.md` — полный каталог компонентов, пропов и CSS-токенов документирован
+там, здесь не дублируется.
 
 ---
 
@@ -9,105 +43,136 @@
 ```
 src/
 ├── app/
-│   ├── layouts/          # дефолтный лейаут (сайдбар + шапка)
-│   ├── router/           # createCoreRouter() — фабрика роутера с auth guard
-│   └── i18n/             # vue-i18n (ru / kk)
-├── entities/session/     # авторизация: auth store, user store, permissions
+│   ├── layouts/default/          # дефолтный лейаут
+│   │   ├── index.vue                 # сайдбар + secondary-nav + main + footer
+│   │   └── components/
+│   │       ├── SidebarNav.vue        # пункты sidebarConfig, права через v-can
+│   │       ├── SidebarSectionItem.vue
+│   │       ├── SidebarUser.vue
+│   │       └── SecondarySidebar.vue  # второй рельс — route.meta.secondarySidebar
+│   ├── router/                   # createCoreRouter() — фабрика роутера с auth guard
+│   └── i18n/                     # vue-i18n (ru / kk)
+├── entities/session/              # авторизация: auth store, user store, permissions
 │   └── lib/
-│       ├── useRequest.ts     # базовый хелпер для HTTP-запросов с pending/error
-│       └── requestGroup.ts   # группировка pending-состояний нескольких запросов
+│       ├── useRequest.ts             # базовый хелпер для HTTP-запросов с pending/error
+│       └── requestGroup.ts           # группировка pending-состояний нескольких запросов
 ├── features/
-│   ├── auth/             # useAuthService
-│   └── crud/             # useCrud, useFilters, useSchemaForm
+│   ├── auth/                     # useAuthService
+│   └── crud/                     # useCrud, useFilters, useSchemaForm, useTableLoader
 ├── shared/
-│   ├── config/           # app, auth, api, sidebar конфиги (мутируются через bootstrap)
-│   ├── lib/              # утилиты
-│   ├── types/            # TypeScript типы
-│   ├── ui/               # shared компоненты
-│   │   ├── BackButton.vue    # кнопка «Назад» с кастомным лейблом
-│   │   ├── InfoTooltip.vue   # иконка-вопрос с BcTooltip
-│   │   └── index.ts
-│   └── assets/           # шрифты, стили
+│   ├── config/                   # app, auth, api, sidebar конфиги (мутируются через bootstrap)
+│   ├── lib/                      # useSecondaryTab, useSectionAnchor, useClickOutside, маски и т.п.
+│   ├── types/                    # TypeScript типы + расширение RouteMeta
+│   ├── ui/                       # shared компоненты (см. таблицу ниже) + реэкспорт bc-vue-ui
+│   └── assets/                   # шрифты, стили
+├── widgets/                       # EntityBlock, EntityModal, EntityPreload — типовые виджеты сущности
 ├── pages/
 │   ├── NotFound.vue
 │   └── ServiceUnavailable.vue
-└── bootstrap.ts          # точка входа
-aliases.ts                # vite-алиасы для подключения в родителе
-packages/
-└── bc-vue-ui/            # UI-библиотека (submodule)
+└── bootstrap.ts                   # точка входа
+
+aliases.ts                         # экспортирует { '@core': <абсолютный путь до src> }
+config/
+├── vite-plugin.ts                 # bcIgosha() — интеграционный Vite-плагин для хоста
+└── vite-plugin-preloader.ts       # bcPreloader() — сплэш-прелоадер (текст из APP.preloaderText)
+packages/bc-vue-ui/                # UI-библиотека, отдельный репозиторий (см. выше)
+playground/                        # локальный dev-стенд самого bc-igosha (не часть паблик API)
+tests/                             # vitest
 ```
 
 ---
 
-## Подключение к проекту
+## Разработка самого bc-igosha (playground)
 
-### 1. Добавить как submodule
+У `bc-igosha` есть собственный dev-стенд в `playground/` — Vite `root`, минимальный
+`bootstrap()` без реального бэкенда (`requiresAuth: false` на демо-роутах). Используется
+для локальной разработки и как каталог UI Kit (`/ui` — витрина всех shared- и
+bc-vue-ui-компонентов, `playground/pages/UiKit.vue` + `playground/demos/*.vue`).
 
 ```bash
-git submodule add git@github.com:chigan0/bc-igosha.git bc-igosha
-git submodule update --init --recursive
+npm install        # поднимет и file:-зависимость bc-vue-ui
+npm run dev         # playground на Vite
+npm run build        # vite build (playground)
+npm run test          # vitest, watch
+npm run test:run       # vitest, один прогон (используется в CI)
 ```
 
-`--recursive` подтянет `bc-vue-ui` внутри bc-igosha.
+Конфиги (`vite.config.ts`, `vitest.config.ts`, `tsconfig.json`) уже настроены с обоими
+интеграционными плагинами (`bcIgosha()` + `@bibizyanki/bc-vue-ui/vite`'s `bcVueUi()`) —
+если что-то не резолвится в IDE/сборке, смотреть в первую очередь туда, а не в
+`aliases.ts` (там теперь только `@core`, `@bibizyanki/bc-vue-ui` резолвится как обычный
+npm-пакет).
 
-### 2. package.json — workspaces
+---
 
-Добавить в корневой `package.json`:
+## Подключение к проекту (хост)
+
+### 1. Зависимости
+
+`bc-igosha` — не публикуемый пакет, подключается как `file:`-зависимость (сам содержит
+`@bibizyanki/bc-vue-ui` как свою `file:`-зависимость — npm/pnpm workspaces протянут её
+транзитивно при `npm install` в корне хоста):
 
 ```json
+// package.json (хост)
 {
-  "workspaces": ["bc-igosha"]
+  "dependencies": {
+    "bc-igosha": "file:./bc-igosha"
+  }
 }
 ```
-
-Затем:
 
 ```bash
 npm install
 ```
 
-### 3. vite.config.ts
+### 2. vite.config.ts
+
+`bc-igosha` и `bc-vue-ui` потребляются как исходники — каждый несёт свой Vite-плагин,
+который берёт на себя дедуп общих пиров (один Vue/vue-i18n/heroicons на всех) и
+исключение из `optimizeDeps` (иначе Vite пытается пребандлить `.vue`-файлы зависимости
+и ломается):
 
 ```ts
 import { defineConfig } from 'vite'
 import vue from '@vitejs/plugin-vue'
-import { aliases } from './bc-igosha/aliases'
+import { bcIgosha } from 'bc-igosha/vite'
+import { bcVueUi } from '@bibizyanki/bc-vue-ui/vite'
+import { aliases } from 'bc-igosha/aliases'
 
 export default defineConfig({
-  plugins: [vue()],
-  resolve: {
-    alias: aliases,
-  },
+  plugins: [vue(), bcIgosha(), bcVueUi()],
+  resolve: { alias: aliases },
 })
 ```
 
-`aliases` из bc-igosha задаёт `@core` → `bc-igosha/src` и `@bibizyanki/bc-vue-ui` → `bc-igosha/packages/bc-vue-ui`.
+`aliases` задаёт только `@core` → `bc-igosha/src` (сам `@bibizyanki/bc-vue-ui` больше не
+алиас — резолвится нодовским module resolution как обычная зависимость).
 
-### 4. tsconfig.app.json
+Под SSR (Nuxt / vite-ssr) передать `{ ssr: true }` в оба плагина — иначе сборка попытается
+externalize исходники пакетов.
+
+### 3. tsconfig — paths
+
+`@bibizyanki/bc-vue-ui` резолвится TS-компилятором сам (это настоящий пакет в
+`node_modules` с `main`/`types` в `package.json`), руками прописывать не нужно.
+Нужен только `@core/*`:
 
 ```json
 {
-  "extends": "@vue/tsconfig/tsconfig.dom.json",
-  "include": [
-    "env.d.ts",
-    "src/**/*",
-    "src/**/*.vue",
-    "bc-igosha/src/**/*",
-    "bc-igosha/src/**/*.vue",
-    "bc-igosha/packages/bc-vue-ui/**/*",
-    "bc-igosha/packages/bc-vue-ui/**/*.vue"
-  ],
   "compilerOptions": {
     "paths": {
-      "@core/*": ["./bc-igosha/src/*"],
-      "@bibizyanki/bc-vue-ui": ["./bc-igosha/packages/bc-vue-ui/index.ts"],
-      "@bibizyanki/bc-vue-ui/*": ["./bc-igosha/packages/bc-vue-ui/*"]
+      "@core/*": ["./bc-igosha/src/*"]
     }
-  }
+  },
+  "include": [
+    "src/**/*",
+    "bc-igosha/src/**/*"
+  ]
 }
 ```
 
-### 5. .env
+### 4. .env
 
 Скопировать `bc-igosha/env.example` в `.env.development`:
 
@@ -122,7 +187,7 @@ cp bc-igosha/env.example .env.development
 | `VITE_AUTH_LOGIN_URL` | Страница логина |
 | `VITE_PROFILE_URL` | Страница профиля |
 
-### 6. src/main.ts
+### 5. src/main.ts
 
 ```ts
 import { bootstrap } from '@core/bootstrap'
@@ -146,7 +211,7 @@ bootstrap({
 })
 ```
 
-### 7. src/app/router/index.ts
+### 6. src/app/router/index.ts
 
 ```ts
 import type { RouteRecordRaw } from 'vue-router'
@@ -167,31 +232,82 @@ export default routes
 bootstrap({
   routes: RouteRecordRaw[]           // маршруты проекта (обязательно)
   app: {                             // конфиг приложения (обязательно)
-    name: string                     // название — отображается в сайдбаре, логине
+    name: string                     // название — отображается в сайдбаре, логине, сплэше
     brand: string                    // идентификатор бренда
+    description?: string             // подзаголовок под названием в LogoBlock
+    copyright?: string                // текст в футере
+    preloaderText?: string            // текст BcSplash/bcPreloader (по умолчанию — app.name)
   }
   sidebarSections: SidebarSection[]  // пункты сайдбара (обязательно)
   defaultRedirect?: string           // куда редиректить с '/' (default: '/')
   apiPaths?: Record<string, string>  // расширение API_PATHS (опционально)
   plugins?: Plugin[]                 // дополнительные Vue плагины (опционально)
+  onUnauthenticated?: (to) => RouteLocationRaw | false  // переопределить редирект неавторизованных
+  setupRouter?: (router: Router) => void  // доп. router.addRoute() — ДО app.use(router)!
+  setupApp?: (app: App) => void           // доп. app.use()/app.provide() перед mount
 })
 ```
 
-Если `app` или `sidebarSections` не переданы — выбросит ошибку до маунта приложения.
+Если `app.name`/`app.brand` или `sidebarSections` не переданы — выбросит ошибку до
+маунта приложения.
 
-`bootstrap` автоматически подключает: pinia, router, i18n, bc-vue-ui, директиву `v-can`.
+`bootstrap` — `async` (ждёт `initBcUi()`, которая динамически догружает CSS кита) и
+последовательно: создаёт `App`, `Pinia`, роутер (`createCoreRouter`), вызывает
+`setupRouter` **до** `app.use(router)` (Vue Router резолвит начальный URL синхронно
+внутри `install()` — более поздний `addRoute()` не успеет и начальная навигация
+провалится в `NotFound`), подключает `pinia`/`router`/`i18n`, инициализирует
+`bc-vue-ui`, регистрирует директивы `v-can`/`v-cant`, накатывает `plugins`/`setupApp`,
+монтирует в `#bc`.
 
 ---
 
 ## Доступ к конфигу из любого места
 
-После вызова `bootstrap()` конфиги доступны через прямой импорт:
+После вызова `bootstrap()` конфиги доступны через прямой импорт (мутируются один раз
+внутри `bootstrap`, читаются где угодно как обычные объекты):
 
 ```ts
-import { APP } from '@core/shared/config'        // APP.name, APP.brand
+import { APP } from '@core/shared/config'        // APP.name, APP.brand, APP.description, ...
 import { API_PATHS } from '@core/shared/config'   // API_PATHS.ping, API_PATHS.me + свои
-import { sidebarConfig } from '@core/shared/config'
+import { sidebarConfig, SIDEBAR } from '@core/shared/config'
 ```
+
+---
+
+## Роутинг: второй рельс навигации (secondarySidebar)
+
+Опциональная доп. секция слева от контента, per-route через `route.meta.secondarySidebar`:
+
+```ts
+{
+  path: '/ui', component: UiKit,
+  meta: {
+    secondarySidebar: {
+      title: 'Разделы',
+      items: [
+        { label: 'Кнопки', to: '/ui/buttons' },        // режим "роутер" — обычный переход
+        { label: 'Табы', key: 'tabs' },                 // режим "триггер" — без навигации
+      ],
+    },
+  },
+}
+```
+
+Пункт — либо `to` (обычная ссылка, `<router-link>`), либо `key` (без навигации: клик
+пишет в синглтон `useSecondaryTab().activeTab`, а страница сама решает, что с этим
+делать — например, доскроллить до секции). Ровно одно из двух, не оба сразу.
+
+```ts
+import { useSecondaryTab, useSectionAnchor } from '@core/shared'
+
+const { activeTab, tabTick, setTabSilent } = useSecondaryTab()
+const { goTo } = useSectionAnchor()   // goTo(id) — плавный скролл + #hash в URL
+
+watch(tabTick, () => { if (activeTab.value) goTo(activeTab.value) })
+```
+
+`PageFrame` (см. ниже) уже эмитит `secondary-tab-change` сам — страницам необязательно
+дёргать `useSecondaryTab()` напрямую, если хватает эмита.
 
 ---
 
@@ -202,14 +318,15 @@ SSO через внешний сервис на базе JWT.
 **Поток:**
 1. `router.beforeEach` → `useAuthStore().initAuth()`
 2. `initAuth` ищет токен: память → `localStorage` → refresh через cookie
-3. Нет токена → редирект на `VITE_AUTH_LOGIN_URL?next=...`
-4. Токен автообновляется за 10 секунд до истечения
+3. Нет токена → редирект на `VITE_AUTH_LOGIN_URL?next=...` (или `onUnauthenticated` из `bootstrap`)
+4. Токен автообновляется за ~10 секунд до истечения
 5. Синхронизация между вкладками через `storage` event
 
-При 401: axios перехватывает, ставит очередь, делает refresh, повторяет запросы.
+При 401: `apiAuth` (axios-инстанс) перехватывает, ставит очередь параллельных запросов,
+делает один refresh, повторяет запросы.
 
 ```ts
-import { useAuthStore, useUserStore } from '@core/entities/session'
+import { useAuthStore, useUserStore, apiAuth, CurrentUserAvatar } from '@core/entities/session'
 ```
 
 ---
@@ -227,42 +344,39 @@ canAny(['roles:edit', 'users:edit'])
 
 ```html
 <bc-btn v-can="'counterparties:delete'">Удалить</bc-btn>
+<bc-btn v-cant="'counterparties:delete'">...</bc-btn>  <!-- инверсия -->
 ```
+
+`route.meta.permissions` (строка или массив через `canAny`) — неавторизованных redirect
+на логин, авторизованных-но-без-прав — на `NotFound` (не 403, специально не палит факт
+существования роута).
 
 ---
 
 ## Shared UI компоненты
 
-Импортируются из `@core/shared/ui`.
+Импортируются из `@core/shared/ui` (этот же барель реэкспортирует **весь**
+`@bibizyanki/bc-vue-ui` — `import { BcBtn, BackButton } from '@core/shared/ui'` работает
+для обоих сразу).
 
-### `BackButton`
-
-Кнопка возврата назад. Лейбл по умолчанию — «Назад».
-
-```vue
-<BackButton @click="router.back()" />
-<BackButton label="К списку" @click="router.push('/list')" />
-```
-
-| Проп | Тип | Описание |
-|------|-----|----------|
-| `label` | `string` | Текст кнопки (по умолчанию `'Назад'`) |
-
-**Событие:** `click`
-
----
-
-### `InfoTooltip`
-
-Иконка информации с tooltip-подсказкой. Использует `BcTooltip` из bc-vue-ui.
-
-```vue
-<InfoTooltip text="Укажите БИН организации без пробелов" />
-```
-
-| Проп | Тип | Описание |
-|------|-----|----------|
-| `text` | `string` | Текст всплывающей подсказки |
+| Компонент | Описание |
+|---|---|
+| `PageFrame` | Каркас страницы: sticky-хедер (breadcrumbs по умолчанию, свой `#header`), скроллируемое тело (`.page-frame__body`), эмитит `secondary-tab-change` |
+| `Breadcrumbs` (`MainBreadcrumbs.vue`) | Заголовок + хлебная крошка; без пропов сама берёт title/иконку из `sidebarConfig` по текущему роуту, пропы (`title`/`location`/`icon`/`description`) переопределяют. Скелетоны на `titlePending`/`singleTitlePending` |
+| `BackButton` | Кнопка «Назад» с кастомным лейблом (`label`, по умолчанию `'Назад'`) |
+| `InfoTooltip` | Иконка-вопрос с `BcTooltip` из bc-vue-ui (`text`) |
+| `ConfirmDelModal` | Модалка подтверждения удаления (`Modal` из bc-vue-ui). `ref` + `confirmDel({ title?, callback, args?, autoClose? })` |
+| `BcCard` | Простая карточка-обёртка (паддинг/бордер/радиус через `--bc-card-*`) |
+| `LinkCard` | Карточка-ссылка: `icon`, `title`, `label` + переход (`to` — внутренний путь через `router-link`, внешний `http(s)://` через `<a target=_blank>`, без `to` — кнопка с `@click`) |
+| `StatCard` | Карточка метрики: `value`, `label`, `icon`, `color` |
+| `Sticker` | Бейдж-плашка, `theme: 'neutral'\|'info'\|'success'\|'warning'\|'danger'\|'pending'` (`StickerTheme`) |
+| `StatusDot` | Точка-индикатор статуса + подпись (`status: boolean`, `tPlaceholder`/`fPlaceholder`, слот `{ status, placeholder }`) |
+| `EmptyState` | Компактное пустое состояние (иконка-слот + `title`/`subtitle`) — легче `BcEmptyPlaceholder` из кита, без большой иллюстрации |
+| `LogoBlock` | Лого + название/описание из `APP`, `logoBoxSize`/`logoTitleSize: EElemSize` |
+| `UserAvatar` / `UserCard` | Аватар по инициалам (`firstName`/`lastName`) или `src` (через `BcImg`); `UserCard` — аватар + слоты `default`/`sub` рядом |
+| `TheToTopButton` | Плавающая кнопка «наверх» с прогресс-кольцом (`isVisible`, `scrollPercent`, эмит `scrollToTop`) — уже подключена в дефолтном лейауте |
+| `BcSplash` | Полноэкранный сплэш-заставка с именем приложения (`APP.preloaderText`/`APP.name`), сама себя прячет по анимации или через `visible` |
+| `DangerBtn` / `DangerIconBtn` | `BcBtn`/`BcIconBtn` из кита с уже навешенным `.btn-danger` |
 
 ---
 
@@ -350,6 +464,26 @@ onMounted(load)
 
 ---
 
+## useTableLoader
+
+Адаптер между `BcTable` из bc-vue-ui (ждёт `(page, filters) => Promise<LoadResult>`) и
+`useCrud`/`useRequest` (`fetchAll`/`error`/`pagination`) — не пишется руками на каждую
+таблицу, отличается только маппинг API-ответа в строку.
+
+```ts
+import { useCrud } from '@core/features/crud'
+import { useTableLoader } from '@core/features/crud'
+
+const { fetchAll, error, pagination } = useCrud<ApiItem>({ apiPath: 'items/', entity: 'items' })
+const loader = useTableLoader(fetchAll, error, pagination, mapItemToRow)
+```
+
+```vue
+<BcTable :schema="schema" :loader="loader" />
+```
+
+---
+
 ## useRequestGroup
 
 Позволяет объединить pending-состояния нескольких независимых запросов в один флаг. Полезно для глобального скелетона страницы.
@@ -377,10 +511,35 @@ useSchemaForm('...', 'POST', { group: GROUPS.main })
 
 ---
 
-## Обновление core
+## Виджеты (widgets/)
+
+Типовые составные блоки для показа/редактирования одной сущности — `EntityBlock`,
+`EntityModal`, `EntityPreload` (`import { EntityBlock } from '@core/widgets'`). Обычно
+собираются поверх `useCrud`/`useSchemaForm` для конкретной страницы сущности.
+
+---
+
+## Тесты
 
 ```bash
-git submodule update --remote bc-igosha
+npm run test        # vitest, watch
+npm run test:run     # один прогон (CI)
 ```
 
-TypeScript сразу покажет ошибки если core поменял интерфейс.
+`vitest.config.ts` использует те же два интеграционных Vite-плагина, что и `vite.config.ts`
+(`bcIgosha()` + `@bibizyanki/bc-vue-ui/vite`) — без них резолв `@core`/`@bibizyanki/bc-vue-ui`
+в тестах не заработает.
+
+---
+
+## Обновление core в родителе
+
+```bash
+npm update bc-igosha
+```
+
+(или `npm install` заново, если версия `file:`-зависимости не поменялась, но код внутри
+обновился — npm с `file:`-протоколом не всегда перечитывает содержимое сам, при
+сомнении — `npm install --force` либо удалить `node_modules/bc-igosha` руками).
+
+TypeScript сразу покажет ошибки, если core поменял интерфейс.

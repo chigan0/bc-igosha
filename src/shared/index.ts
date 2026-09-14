@@ -4,6 +4,8 @@ export * from "./lib/until";
 export * from "./lib/authUtils";
 export * from "./lib/minorFuncs";
 export * from "./lib/useClickOutside";
+export * from "./lib/useSectionAnchor";
+export * from "./lib/useSecondaryTab";
 export * from "./lib/useEntityAction";
 export * from "./lib/useLocale";
 export * from "./lib/formatUserName";

@@ -7,6 +7,7 @@
 	import { useUserStore, CurrentUserAvatar } from '@core/entities/session';
 	import SidebarNav from './components/SidebarNav.vue';
 	import SidebarUser from './components/SidebarUser.vue';
+	import SecondarySidebar from './components/SecondarySidebar.vue';
 	import { Bars3Icon } from '@heroicons/vue/24/outline';
 
 	// ================================ Variables ================================
@@ -25,19 +26,6 @@
 	provide('sidebarMini', miniSidebarState);
 
 	let defaultSidebarWidth = "";
-
-	const sidebarCssVars = {
-		'--sidebar-active-color': SIDEBAR.style.activeColor,
-		'--sidebar-active-bg': SIDEBAR.style.activeBg,
-		'--sidebar-hover-bg': SIDEBAR.style.hoverBg,
-		'--sidebar-divider-color': SIDEBAR.style.dividerColor,
-		'--sidebar-transition': SIDEBAR.style.transitionDuration,
-		'--sidebar-item-padding': SIDEBAR.style.itemPadding,
-		'--sidebar-icon-size': SIDEBAR.style.iconSize,
-		'--sidebar-font-size': SIDEBAR.style.fontSize,
-		'--sidebar-section-gap': SIDEBAR.style.sectionGap,
-		'--sidebar-item-gap': SIDEBAR.style.itemGap,
-	};
 
 	// ================================ Functions ================================
 
@@ -77,11 +65,14 @@
 
 	onMounted(() => {
 		const layout = layoutRef.value;
+	
 		if (layout) {
 			const styles = getComputedStyle(layout);
 
 			defaultSidebarWidth =
 				styles.getPropertyValue("--sidebar-width").trim() || SIDEBAR.defaultWidth;
+
+			console.log(styles.getPropertyValue("--sidebar-width").trim())
 
 			if (miniSidebarState.value) {
 				layout.style.setProperty("--sidebar-width", SIDEBAR.miniWidth);
@@ -106,8 +97,19 @@
         @scroll-to-top="scrollToTop"
     />
 
-	<div class="layout flex" ref="layoutRef" :class="{ 'no-sidebar': route.meta.noSidebar, 'no-footer': route.meta.noFooter }">
-		<aside v-if="!route.meta.noSidebar" class="sidebar flex-col" :class="{'sidebar-min': miniSidebarState, 'sidebar-mobile-open': mobileMenuOpen}" :style="sidebarCssVars">
+	<div 
+		class="layout flex" 
+		ref="layoutRef" 
+		:class="{ 
+			'no-sidebar': route.meta.noSidebar, 
+			'no-footer': route.meta.noFooter, 
+			'has-secondary-nav': !!route.meta.secondarySidebar 
+		}">
+		<aside 
+			v-if="!route.meta.noSidebar" 
+			class="sidebar flex-col" 
+			:class="{'sidebar-min': miniSidebarState, 'sidebar-mobile-open': mobileMenuOpen}"
+		>
 			<div class="sidebar-logo sidebar-container flex-between-y-center">
 				<logo-block 
 					v-show="!miniSidebarState"
@@ -136,6 +138,12 @@
 				<sidebar-user :class="{ 'sidebar-nav-mini': miniSidebarState }"/>
 			</div>
 		</aside>
+
+		<transition name="secondary-nav">
+			<aside v-if="route.meta.secondarySidebar" class="secondary-nav">
+				<secondary-sidebar :config="route.meta.secondarySidebar" />
+			</aside>
+		</transition>
 
 		<main class="main" ref="mainBlock">
 			<div class="flex-col grow-1" style="background: #fff;">
@@ -198,10 +206,6 @@
 		cursor: pointer;
 	}
 
-	body{
-		background-color: #1C1B22 !important;
-	}
-
 	.mobile-bar__logo{
 		padding-left: 25%;
 		padding-right: 25%;
@@ -212,10 +216,14 @@
 	* Здесь определяются основные CSS-переменные и стили для корневого элемента layout.
 	*/
 	.layout {
-		--sidebar-width: 280px;
+		--sidebar-width: 260px;
 		--sidebar-hidden-layer: 50px;
-		--color-secondary: #A7A7A7;
+		--secondary-nav-width: 177px;
 		--footer-height: 60px;
+
+		/* Z-index стек layout'а: сайдбар всегда поверх secondary-nav (тот заезжает под него) */
+		--z-sidebar: 304;
+		--z-secondary-nav: 303;
 	}
 
 	.layout.no-footer {
@@ -259,13 +267,25 @@
 	}
 
 	.main {
-		/* margin-left: calc(var(--sidebar-width) - var(--sidebar-hidden-layer)); */
 		margin-left: var(--sidebar-width);
 		height: 100vh; /* Для демонстрации прокрутки */
 		background-color: var(--color-white);
 		border-radius: 24px 0 0 24px;
 		overflow: hidden;
-		transition: all .3s;
+		transition: all .3s ease;
+	}
+
+	/* Ширина secondary-nav участвует в отступе .main только когда секция реально
+	   есть (route.meta.secondarySidebar) — реактивно, переживает переходы между
+	   роутами без обновления страницы (в отличие от разового onMounted).
+	   transition-delay — Vue <Transition> у .secondary-nav стартует свой CSS-transition
+	   на кадр позже (сначала ставит -enter-from, только на следующем rAF навешивает
+	   -enter-active), а .main едет в тот же тик, что и смена класса — без задержки
+	   main обгонял бы secondary-nav на этот кадр, и в щели мелькал чёрный фон body. */
+	.has-secondary-nav .main {
+		margin-left: calc(var(--sidebar-width) + var(--secondary-nav-width));
+		border-radius: 0;
+		transition-delay: .02s;
 	}
 
 	/* --- Sidebar Component --- */
@@ -281,7 +301,7 @@
 		width: var(--sidebar-width);
 		/* padding-right: var(--sidebar-hidden-layer); */
 		transition: all .3s;
-		z-index: 3004;
+		z-index: var(--z-sidebar);
 	}
 
 	.sidebar-min .sidebar-nav{
@@ -296,6 +316,33 @@
 		height: max-content;
 	}
 
+	/* Доп. секция навигации — опциональна, задаётся per-route через route.meta.secondarySidebar.
+	   fixed рядом с .sidebar (та тоже fixed, из flex-потока выпадает) — иначе секция
+	   как обычный flex-item легла бы на x:0 и пряталась под сайдбаром. */
+	.secondary-nav {
+		width: var(--secondary-nav-width);
+		position: fixed;
+		top: 0;
+		left: var(--sidebar-width);
+		height: 100vh;
+		background-color: var(--grey-100);
+		transition: left .3s;
+		z-index: var(--z-secondary-nav);
+	}
+
+	/* Появление/исчезновение — выезжает из-под .sidebar и заезжает обратно под неё
+	   (не просто fade): translateX(-100%) кладёт секцию внутрь ширины сайдбара,
+	   а z-index ниже прячет её там же за счёт наложения. */
+	.secondary-nav-enter-active,
+	.secondary-nav-leave-active {
+		transition: transform .3s ease;
+	}
+
+	.secondary-nav-enter-from,
+	.secondary-nav-leave-to {
+		transform: translateX(-100%);
+	}
+
 	.main-body{
 		max-height: calc(100vh - var(--footer-height));
 	}
@@ -303,12 +350,12 @@
 	.footer{
 		position: relative;
 		height: var(--footer-height);
-	    border-top: 1px solid var(--gray-25);
+	    border-top: 1px solid var(--grey-25);
 	}
 
 	.footer > div{
 		background-color: var(--color-white);
-		/* border-top: 1px solid var(--gray-50); */
+		/* border-top: 1px solid var(--grey-50); */
 	}
 
 	.footer__desc-bl{
@@ -331,9 +378,15 @@
 		.sidebar-btn--desktop { display: none; }
 		.sidebar-btn--mobile-close { display: block; }
 
-		.main {
+		.main,
+		.has-secondary-nav .main {
 			border-radius: 0;
 			margin-left: 0;
+		}
+
+		/* secondary-nav — тот же off-canvas приём, что у .sidebar: на мобилке места нет */
+		.secondary-nav {
+			display: none;
 		}
 	}
 </style>

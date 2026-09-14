@@ -40,7 +40,7 @@
 <style scoped>
 	:is(.logo-box-small, .logo-box){
 		color: var(--color-white);
-		background-color: var(--color-brand-dark);
+		background-color: var(--color-primary-600);
 		border-radius: 12px;
 	}
 

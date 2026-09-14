@@ -45,7 +45,7 @@
 
 	.sidebar-nav__section > h5 {
 		text-transform: uppercase;
-		color: var(--color-secondary);
+		color: var(--color-primary-600);
 		font-size: .75rem
 	}
 
@@ -55,7 +55,7 @@
 	}
 
 	.sidebar-nav__container::-webkit-scrollbar-thumb {
-		background-color: var(--color-secondary);
+		background-color: var(--color-primary-600);
 		border-radius: 12px;
 	}
 

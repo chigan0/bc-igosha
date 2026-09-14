@@ -1,23 +1,13 @@
 <script setup lang="ts">
-	import { computed, type Component } from 'vue';
+	import { computed } from 'vue';
 	import { useRoute } from 'vue-router';
 
 	import { sidebarConfig } from '@core/shared/config';
 	import { ChevronRightIcon } from '@heroicons/vue/16/solid';
 	import { Skeleton } from '@bibizyanki/bc-vue-ui';
+	import type { BreadcrumbsProps } from './types';
 
-	const props = withDefaults(defineProps<{
-		title?: string | null
-		/** Переопределяет текст справа от шеврона (по умолчанию — activeItem.title из sidebarConfig) */
-		location?: string | null
-		description?: string | null
-		singleTitle?: string | null
-		singleTitlePending?: boolean
-		/** Скелетон для строки title → location (пропсы приходят асинхронно — из fetchOne и т.п.) */
-		titlePending?: boolean
-		/** Переопределяет иконку слева (по умолчанию — activeItem.icon из sidebarConfig) */
-		icon?: Component | null
-	}>(), {
+	const props = withDefaults(defineProps<BreadcrumbsProps>(), {
 		title: null,
 		location: null,
 		description: null,
