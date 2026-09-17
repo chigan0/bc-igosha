@@ -42,11 +42,12 @@
 				</router-link>
 
 				<!-- Режим "триггер" — без навигации, страница слушает useSecondaryTab().activeTab -->
-				<bc-btn 
+				<bc-btn
+					:btn-style="null"; 
 					class="secondary-sidebar__item" 
 					:class="{ 'is-active': activeTab === item.key }"
 					@click="setTab(item.key)"
-					v-else-if="item.key"
+					v-else-if="item.key" 
 				>
 					{{ item.label }}
 				</bc-btn>
