@@ -6,7 +6,7 @@
 </script>
 
 <template>
-	<bc-btn class="btn btn-fill" @click="open = true">Открыть модалку</bc-btn>
+	<bc-btn @click="open = true">Открыть модалку</bc-btn>
 
 	<modal v-model="open" :variant="EModalVariant.RIGHT_SLIDE" >
 		<template #head>
@@ -16,7 +16,7 @@
 		<p>Содержимое модалки.</p>
 
 		<template #footer>
-			<bc-btn class="btn btn-fill" @click="open = false">Готово</bc-btn>
+			<bc-btn @click="open = false">Готово</bc-btn>
 		</template>
 	</modal>
 </template>

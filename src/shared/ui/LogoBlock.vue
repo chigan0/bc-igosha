@@ -40,14 +40,14 @@
 <style scoped>
 	:is(.logo-box-small, .logo-box){
 		color: var(--color-white);
-		background-color: var(--color-primary-600);
+		background-color: var(--color-primary);
 		border-radius: 12px;
 	}
 
 	.logo-box{
 		font-size: 1.25rem;
-		width: 50px;
-		height: 50px;
+		width: 42px;
+		height: 42px;
 	}
 	
 	.logo-box-small{

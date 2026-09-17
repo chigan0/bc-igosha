@@ -7,7 +7,7 @@
 
 <template>
 	<div class="flex-col gap-12">
-		<bc-btn class="btn btn-outline" @click="loading = !loading">Toggle loading</bc-btn>
+		<bc-btn btn-style="outline" @click="loading = !loading">Toggle loading</bc-btn>
 		<skeleton :is-loading="loading" width="220px" height="20px" />
 	</div>
 </template>

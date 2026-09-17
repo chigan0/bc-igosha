@@ -36,7 +36,7 @@
 		font-weight: 500;
 		transition: background var(--sidebar-transition, .3s);
 		display: block;
-		border-radius: var(--radius-base);
+		border-radius: var(--section-item-radius);
 
 		&:hover{
 			background: var(--sidebar-hover-bg, rgba(255, 255, 255, .1));
@@ -44,7 +44,7 @@
 	}
 
 	.section-item__container{
-		padding: var(--sidebar-item-padding, 10px 6px);
+		padding: var(--sidebar-item-padding, 10px 8px);
 		gap: 8px;
 		justify-content: var(--content-pos, flex-start);
 		transition: color var(--sidebar-transition, .3s), background var(--sidebar-transition, .3s), transform .3s;

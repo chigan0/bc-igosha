@@ -45,7 +45,7 @@
 
 	.sidebar-nav__section > h5 {
 		text-transform: uppercase;
-		color: var(--color-primary-600);
+		color: var(--grey-400);
 		font-size: .75rem
 	}
 

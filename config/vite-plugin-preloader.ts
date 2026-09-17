@@ -115,3 +115,5 @@ export function bcPreloader(options: { preloaderFreeze?: boolean } = {}): Plugin
 		},
 	};
 }
+
+export default bcPreloader;

@@ -39,6 +39,8 @@ export async function bootstrap(options: BootstrapOptions) {
 	if (options.apiPaths) Object.assign(API_PATHS, options.apiPaths);
 	sidebarConfig.splice(0, sidebarConfig.length, ...options.sidebarSections);
 
+	console.log(API_PATHS);
+
 	const app = createApp(App);
 	const pinia = createPinia();
 	const router = createCoreRouter(options.routes, options.defaultRedirect, options.onUnauthenticated);

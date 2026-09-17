@@ -1,4 +1,4 @@
 export const API_PATHS: Record<string, string> = {
-	ping: "ping/",
+	ping: "health/live",
 	me:   "accounts/me/",
 };

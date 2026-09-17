@@ -54,6 +54,7 @@ export const useUserStore = defineStore('user', {
 
 			catch (err: any) {
 				const status = err.response?.status;
+				console.log(err, AUTH)// AUTH.getEndpoint('me'))
 
 				if (!status || status >= 500) {
 					try { await apiAuth.get(API_PATHS.ping); } catch { /* silent */ }

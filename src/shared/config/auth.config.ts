@@ -38,6 +38,7 @@ export const AUTH: AUTH = {
 	},
 
 	getEndpoint(pathKey: keyof typeof AUTH.paths): string {
+		console.log(this.authBaseUrl)
 		return new URL(this.paths[pathKey], this.authBaseUrl).toString();
 	}
 } as const;

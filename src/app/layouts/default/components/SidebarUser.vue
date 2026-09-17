@@ -211,6 +211,7 @@
 		bottom: 0;
 		padding: 8px 10px;
 		margin-bottom: 32.5%;
+		z-index: 300;
 	}
 
 	.sidebar-user__menu-container{

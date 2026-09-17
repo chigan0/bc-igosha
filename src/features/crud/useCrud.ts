@@ -114,6 +114,8 @@ export function useCrud<T extends { uuid: string }, TList extends { uuid: string
 
 	const fetchAll = (params?: QueryParams) =>
 		methodRequest(CrudMethod.FetchAll, fetchPending, async () => {
+			console.log(params)
+
 			const { data } = await apiAuth.get(getPath(CrudMethod.FetchAll), { params });
 			rows.value = resolveList(data);
 			pagination.value = data?.meta ?? null;

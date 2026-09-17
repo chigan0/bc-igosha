@@ -295,7 +295,7 @@ plugins: [vue(), <span class="c-fn">bcIgosha</span>()]</pre>
 
 	.feat__card:hover {
 		transform: translateY(-3px);
-		border-color: var(--color-primary-500-2, #676CC3);
+		border-color: var(--color-primary-300, #1a1e69);
 		box-shadow: 0 16px 30px -18px rgba(47, 53, 133, .35);
 	}
 
