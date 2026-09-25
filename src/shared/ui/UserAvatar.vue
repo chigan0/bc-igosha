@@ -28,7 +28,7 @@
 		height:        var(--avatar-size, 38px);
 		font-size:     var(--avatar-font-size, .75rem);
 		border-radius: 50%;
-		background:    var(--color-primary-500);
+		background:    var(--grey-200, var(--color-white));
 		color:         var(--color-primary-600);
 		display:       flex;
 		align-items:   center;

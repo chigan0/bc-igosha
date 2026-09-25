@@ -1,4 +1,4 @@
-import { createMask, phoneKzMask } from '@bibizyanki/bc-vue-ui';
+import { createMask, phoneKzMask, urlMask } from '@bibizyanki/bc-vue-ui';
 
 // БИН/ИИН — 12 цифр. Используется и для БИН юр. лиц, и для ИИН физ. лиц/руководителей.
 export const binIinMask = createMask('############', { maxLen: 12, type: 'digits' });
@@ -12,5 +12,5 @@ export const iinMask = binIinMask;
 // emitFormatted — в modelValue должен уходить префикс "KZ" вместе с остальным значением.
 export const ibanMask = { ...createMask('KZ' + '#'.repeat(18), { type: 'text' }, true), uppercase: true };
 
-// Телефон КЗ — реэкспорт из bc-vue-ui, чтобы все маски импортировались из одного места.
-export { phoneKzMask };
+// Телефон КЗ, URL — реэкспорт из bc-vue-ui, чтобы все маски импортировались из одного места.
+export { phoneKzMask, urlMask };

@@ -32,8 +32,8 @@ export function useFilters(apiPath: string): UseFiltersResult {
 						label: f.label,
 						priority: f.priority,
 						choices: items.map(item => ({
-							value: item[f.value_key],
-							label: item[f.label_key],
+							value: item[f.valueKey],
+							label: item[f.labelKey],
 						})),
 					}] as [string, SelectFilter];
 				}),

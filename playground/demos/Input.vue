@@ -1,13 +1,10 @@
 <script setup lang="ts">
 	import { ref } from 'vue';
-	import {
-		UserIcon, EnvelopeIcon, MagnifyingGlassIcon, EyeIcon, EyeSlashIcon,
-	} from '@heroicons/vue/24/outline';
+	import { UserIcon, EnvelopeIcon, MagnifyingGlassIcon } from '@heroicons/vue/24/outline';
 	import { BcInput, phoneKzMask } from '@bibizyanki/bc-vue-ui';
 
 	const clearableVal = ref('можно стереть');
 	const phone = ref('');
-	const showPw = ref(false);
 </script>
 
 <template>
@@ -45,20 +42,13 @@
 
 		<div class="demo__row">
 			<span class="demo__label">Пароль</span>
-			<bc-input class="input" :type="showPw ? 'text' : 'password'" placeholder="Пароль">
-				<template #actions>
-					<button
-						type="button"
-						class="pw-toggle"
-						tabindex="-1"
-						:aria-label="showPw ? 'Скрыть пароль' : 'Показать пароль'"
-						@mousedown.prevent
-						@click="showPw = !showPw"
-					>
-						<component :is="showPw ? EyeSlashIcon : EyeIcon" class="ic" />
-					</button>
-				</template>
-			</bc-input>
+			<!-- type="password" — глаз для показа/скрытия встроен в BcInput, ничего вручную собирать не надо -->
+			<bc-input class="input" type="password" placeholder="Пароль" />
+		</div>
+
+		<div class="demo__row">
+			<span class="demo__label">Пароль + генерация</span>
+			<bc-input class="input" type="password" generatable placeholder="Пароль" />
 		</div>
 
 		<div class="demo__row">
@@ -121,19 +111,6 @@
 	.ic {
 		width: 18px;
 		height: 18px;
-	}
-
-	.pw-toggle {
-		display: flex;
-		align-items: center;
-		justify-content: center;
-		width: 20px;
-		height: 20px;
-		padding: 0;
-		border: none;
-		background: transparent;
-		color: var(--bc-input-icon-color, #9CA3AF);
-		cursor: pointer;
 	}
 
 	@media (max-width: 640px) {

@@ -1,4 +1,5 @@
 import { ref, type Ref } from "vue";
+import { useBcAlert } from "@bibizyanki/bc-vue-ui";
 import { usePermissions } from "./usePermissions";
 import { useUserStore } from "../model/user.store";
 import { until } from "@core/shared/lib/until";
@@ -23,6 +24,7 @@ export interface RequestOptions {
 export function useRequest() {
 	const userStore = useUserStore();
 	const { can, canAll } = usePermissions();
+	const { error: alertError } = useBcAlert();
 
 	const error = ref<string | null>(null);
 	const errorStatus = ref<number | null>(null);
@@ -41,6 +43,8 @@ export function useRequest() {
 
 		error.value = reqError.message;
 		errorStatus.value = reqError.status;
+
+		alertError(reqError.message);
 
 		if (onError) onError(reqError);
 

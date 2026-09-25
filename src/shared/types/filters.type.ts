@@ -10,8 +10,8 @@ export type AsyncSelectFilter = {
 	widget: 'async-select';
 	lookups: string[];
 	source: string;
-	value_key: string;
-	label_key: string;
+	valueKey: string;
+	labelKey: string;
 	label: string;
 	priority: 'high' | 'low';
 };

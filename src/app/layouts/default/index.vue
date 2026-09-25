@@ -164,9 +164,7 @@
 					<div class="container-padding">
 						<div class="flex-between-y-center gap-12 footer__desc-bl">
 							<p class="font-0d875">{{ APP.copyright }}</p>
-							<ul class="flex font-0d875 gap-12">
-								<li>{{ APP.brand }}</li>
-							</ul>
+							<p class="flex font-0d875 flex-y-center gap-4" v-html="APP.brand"></p>
 						</div>
 
 						<div class="mobile-bar flex-between-y-center">
@@ -181,7 +179,7 @@
 							</ul>
 
 							<div class="grow-1 mobile-bar__logo text-center font-1d25">
-								<strong class="font-900">OKS</strong> <span>Group</span>
+								<strong class="font-900">BC</strong> <span>Core</span>
 							</div>
 
 							<CurrentUserAvatar style="--avatar-size: 32px" />

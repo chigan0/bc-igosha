@@ -124,7 +124,7 @@ export function useCrud<T extends { uuid: string }, TList extends { uuid: string
 
 	const fetchOne = (uuid: string, params?: QueryParams) =>
 		methodRequest(CrudMethod.FetchOne, fetchOnePending, async () => {
-			const { data } = await apiAuth.get(`${getPath(CrudMethod.FetchOne)}${uuid}`, { params });
+			const { data } = await apiAuth.get(`${getPath(CrudMethod.FetchOne)}${uuid}/`, { params });
 			return resolve(data);
 		}, null as T | null);
 
@@ -138,7 +138,7 @@ export function useCrud<T extends { uuid: string }, TList extends { uuid: string
 
 	const update = (uuid: string, changes: TUpdate, params?: QueryParams) =>
 		methodRequest(CrudMethod.Update, updatePending, async () => {
-			const { data } = await apiAuth.patch(`${getPath(CrudMethod.Update)}${uuid}`, changes, { params });
+			const { data } = await apiAuth.patch(`${getPath(CrudMethod.Update)}${uuid}/`, changes, { params });
 			const updated = resolve(data);
 			const idx = rows.value.findIndex(r => r.uuid === uuid);
 			if (idx !== -1) rows.value[idx] = updated as unknown as TList;
@@ -147,7 +147,7 @@ export function useCrud<T extends { uuid: string }, TList extends { uuid: string
 
 	const remove = (uuid: string, params?: QueryParams) =>
 		methodRequest(CrudMethod.Remove, removePending, async () => {
-			await apiAuth.delete(`${getPath(CrudMethod.Remove)}${uuid}`, { params });
+			await apiAuth.delete(`${getPath(CrudMethod.Remove)}${uuid}/`, { params });
 			rows.value = rows.value.filter(r => r.uuid !== uuid);
 			return true;
 		}, false);
