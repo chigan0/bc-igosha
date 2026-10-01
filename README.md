@@ -415,9 +415,35 @@ await remove(uuid)                      // DELETE apiPath{uuid}/
 | `entity` | `string` | Идентификатор прав (`entity:view_all`, `entity:create`, ...) |
 | `mapItem` | `(raw) => T` | Маппер ответа сервера |
 | `skipPermissions` | `boolean` | Не проверять права доступа |
+| `skipAuth` | `boolean` | Пропустить ожидание загрузки профиля пользователя — для анонимных эндпоинтов |
 | `group` | `string` | Группа для `useRequestGroup` |
 | `onError` | `(error) => void` | Хук при ошибке |
 | `methods` | `Partial<Record<CrudMethod, MethodConfig>>` | Переопределить путь или права для конкретного метода |
+| `resolveRefs` | `RefConfig \| RefConfig[]` | Резолвит ссылочные поля (uuid → сущность) через `useResolveRefs` во всех методах, возвращающих `T`/`TList` — см. ниже |
+
+**Пятый generic — `TDetail`:**
+
+```ts
+useCrud<T, TList = T, TCreate = Record<string, unknown>, TUpdate = Partial<TCreate>, TDetail extends T = T>(options)
+```
+
+По умолчанию `fetchOne` возвращает тот же тип `T`, что `fetchAll`/`create`/`update`. Если
+бэк на `GET .../{uuid}/` отдаёт более богатый объект (например, вложенные связи, которых
+нет в списке), передать явный `TDetail` — `fetchOne` typed-safe вернёт именно его, без
+`as`/`as unknown as X` на стороне вызывающего кода:
+
+```ts
+const { fetchOne } = useCrud<RolePublic, RolePublic, RoleCreate, RoleUpdate, RolePublicWithTenant>({
+  apiPath: 'roles/',
+  entity: 'roles',
+})
+
+const role = await fetchOne(uuid)  // RolePublicWithTenant | null
+```
+
+Единственный каст `T -> TDetail` живёт внутри самого `useCrud` (в `fetchOne`) — рантайм не
+может доказать компилятору, что ручка реально прислала доп. поля, это знание из
+документации ручки, а не из кода. Он не размножается по каждой сущности/странице.
 
 **Кастомный путь для отдельного метода:**
 
@@ -437,6 +463,60 @@ useCrud<T>({
 ```ts
 pagination.value // { totalItems, totalPages, currentPage } | null
 ```
+
+---
+
+## useResolveRefs
+
+Генерик-резолвер ссылочных полей: по id (или массиву id) в записи дотягивает полную
+сущность с отдельного эндпоинта. Дедуплицирует id по всем записям сразу (одинаковая
+ссылка не улетает на бэк повторно), бьёт запросы на батчи (`concurrency`, по умолчанию
+10), проверяет право перед запросом (нет права — fallback всем затронутым записям без
+единого запроса в сеть) и настраиваемо обрабатывает ошибки отдельных id.
+
+```ts
+import { useResolveRefs } from '@core/features/crud'
+
+const { resolve } = useResolveRefs()
+
+const roles = await resolve(rawRoles, {
+  field: 'tenantUuid',      // поле-ссылка в записи
+  target: 'tenant',         // куда положить резолвнутый объект
+  source: 'tenants/',       // запрос идёт `${source}${id}/`
+  permission: 'tenant:read', // нет права — сразу fallback, без запроса
+})
+// roles: (RawRole & { tenant: unknown | null })[]
+```
+
+С явными дженериками `resolve<T, R>(data, config)` типизируется сильно — результат
+`T & Record<K, R | null>`, где `K` выводится из `config.target`:
+
+```ts
+const roles = await resolve<RawRole, TenantPublic, 'tenant'>(rawRoles, { ... })
+// roles: (RawRole & { tenant: TenantPublic | null })[]
+```
+
+Массив конфигов (`RefConfig[]`) резолвит несколько ссылочных полей параллельно — в этом
+случае типизация слабее (результат `T` как есть), несколько разных `R` компактно не
+выразить.
+
+**`RefConfig`:**
+
+| Поле | Тип | Описание |
+|---|---|---|
+| `field` | `string` | Поле-ссылка в записи (id или массив id) |
+| `target` | `string` | Куда положить резолвнутые данные |
+| `source` | `string` | Базовый путь, запрос — `${source}${id}/` |
+| `permission?` | `string \| string[]` | Право(а) для резолва; нет права → fallback всем записям без запроса |
+| `onError?` | `'throw' \| 'default'` | `'default'` (по умолчанию) — fallback только для затронутой записи; `'throw'` роняет весь `resolve()` |
+| `fallback?` | `unknown` | Значение `target`, когда нет ссылки / нет прав / ошибка при `onError: 'default'`. По умолчанию `null` |
+| `concurrency?` | `number` | Максимум параллельных запросов на уникальные id этого конфига. По умолчанию `10` |
+
+В `useCrud` подключается через опцию `resolveRefs` (см. выше) — применяется ко всем
+методам, возвращающим `T`/`TList` (`fetchAll`, `fetchOne`, `create`, `update`). `source`
+— это сырой REST-путь (`apiAuth.get`), в обход `useXCrud()` целевой сущности: резолв не
+уважает `mapItem`/доп. permission-логику самого составного composable'а той сущности,
+только указанный в конфиге `permission`.
 
 ---
 
