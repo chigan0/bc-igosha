@@ -1,5 +1,6 @@
 import { ref, computed, type Ref } from "vue";
 import { apiAuth, useRequest, type RequestError } from "@core/entities/session";
+import { useResolveRefs, type RefConfig } from "./useResolveRefs";
 
 // ===== Types =====
 
@@ -27,15 +28,29 @@ export interface CrudOptions<T> {
 	onError?: (error: RequestError) => void;
 	methods?: Partial<Record<CrudMethod, MethodConfig>> & Record<string, MethodConfig>;
 	group?: string;
+	/** Резолвит ссылочные поля (uuid -> сущность) через useResolveRefs — применяется
+	 *  во всех методах, возвращающих T/TList (fetchAll, fetchOne, create, update). */
+	resolveRefs?: RefConfig | RefConfig[];
 }
 
 type QueryParams = Record<string, unknown>;
 
 // ===== Composable =====
 
-export function useCrud<T extends { uuid: string }, TList extends { uuid: string } = T, TCreate = Record<string, unknown>, TUpdate = Partial<TCreate>>(options: CrudOptions<T>) {
-	const { apiPath, entity, skipPermissions = false, skipAuth = false, mapItem, onError, methods = {}, group } = options;
+export function useCrud<
+	T extends { uuid: string },
+	TList extends { uuid: string } = T,
+	TCreate = Record<string, unknown>,
+	TUpdate = Partial<TCreate>,
+	/** Тип ответа именно fetchOne, если бэк на GET .../{uuid}/ отдаёт больше полей,
+	 *  чем create/update/fetchAll (например, вложенные связи). По умолчанию — T,
+	 *  так что для всех существующих вызовов useCrud ничего не меняется. */
+	TDetail extends T = T
+>(options: CrudOptions<T>)
+{
+	const { apiPath, entity, skipPermissions = false, skipAuth = false, mapItem, onError, methods = {}, group, resolveRefs } = options;
 	const { request, error, errorStatus, clearError, checkPermission } = useRequest();
+	const { resolve: resolveRefsFn } = useResolveRefs();
 
 	// ===== Default method configs =====
 	const defaultConfigs: Record<string, MethodConfig> = skipPermissions
@@ -88,14 +103,16 @@ export function useCrud<T extends { uuid: string }, TList extends { uuid: string
 	const canDo = (method: string): boolean => methodCan(method);
 
 	// ===== Helpers =====
-	const resolve = (raw: any): T => {
+	const resolve = async (raw: any): Promise<T> => {
 		const item = raw.data ?? raw;
-		return mapItem ? mapItem(item) : item;
+		const mapped = mapItem ? mapItem(item) : item;
+		return resolveRefs ? await resolveRefsFn(mapped, resolveRefs) : mapped;
 	};
 
-	const resolveList = (raw: any): TList[] => {
+	const resolveList = async (raw: any): Promise<TList[]> => {
 		const list = Array.isArray(raw) ? raw : (raw.data ?? raw);
-		return mapItem ? list.map(mapItem) : list;
+		const mapped = mapItem ? list.map(mapItem) : list;
+		return resolveRefs ? await resolveRefsFn(mapped, resolveRefs) : mapped;
 	};
 
 	const methodRequest = <R>(
@@ -117,7 +134,7 @@ export function useCrud<T extends { uuid: string }, TList extends { uuid: string
 			console.log(params)
 
 			const { data } = await apiAuth.get(getPath(CrudMethod.FetchAll), { params });
-			rows.value = resolveList(data);
+			rows.value = await resolveList(data);
 			pagination.value = data?.meta ?? null;
 			return rows.value;
 		}, [] as TList[]);
@@ -125,13 +142,17 @@ export function useCrud<T extends { uuid: string }, TList extends { uuid: string
 	const fetchOne = (uuid: string, params?: QueryParams) =>
 		methodRequest(CrudMethod.FetchOne, fetchOnePending, async () => {
 			const { data } = await apiAuth.get(`${getPath(CrudMethod.FetchOne)}${uuid}/`, { params });
-			return resolve(data);
-		}, null as T | null);
+			// Единственное место каста T -> TDetail во всей либе: рантайм не может
+			// доказать компилятору, что бэк на этой ручке реально прислал доп. поля —
+			// это знание из документации ручек, а не из кода. Держим его тут одним
+			// разом, а не размножаем по каждой сущности/виджету, которым нужен detail.
+			return (await resolve(data)) as TDetail;
+		}, null as TDetail | null);
 
 	const create = (payload: TCreate, params?: QueryParams) =>
 		methodRequest(CrudMethod.Create, createPending, async () => {
 			const { data } = await apiAuth.post(getPath(CrudMethod.Create), payload, { params });
-			const created = resolve(data);
+			const created = await resolve(data);
 			rows.value.unshift(created as unknown as TList);
 			return created;
 		}, null as T | null);
@@ -139,7 +160,7 @@ export function useCrud<T extends { uuid: string }, TList extends { uuid: string
 	const update = (uuid: string, changes: TUpdate, params?: QueryParams) =>
 		methodRequest(CrudMethod.Update, updatePending, async () => {
 			const { data } = await apiAuth.patch(`${getPath(CrudMethod.Update)}${uuid}/`, changes, { params });
-			const updated = resolve(data);
+			const updated = await resolve(data);
 			const idx = rows.value.findIndex(r => r.uuid === uuid);
 			if (idx !== -1) rows.value[idx] = updated as unknown as TList;
 			return updated;

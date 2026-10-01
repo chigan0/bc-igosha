@@ -1,10 +1,13 @@
 <script setup lang="ts">
 	import { useI18n } from 'vue-i18n';
+	import { useRouter } from 'vue-router';
 	import { BcBtn } from '@bibizyanki/bc-vue-ui';
-	import { toLogin } from '@core/entities/session';
 	import { APP, AUTH } from '@core/shared/config';
 
 	const { t } = useI18n();
+	const router = useRouter();
+
+	const goHome = () => router.push(AUTH.redirects.afterLogin);
 </script>
 
 <template>
@@ -27,7 +30,7 @@
 						</p>
 					</div>
 
-					<BcBtn @click="toLogin" class="body-btn"> 
+					<BcBtn @click="goHome" class="body-btn">
 						<span class="icon-left">
 							<svg width="9" height="17" viewBox="0 0 9 17" fill="none" xmlns="http://www.w3.org/2000/svg">
 								<path d="M8.25 16L0.75 8.5L8.25 1" stroke="black" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>

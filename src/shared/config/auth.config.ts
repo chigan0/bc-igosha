@@ -1,10 +1,11 @@
 import i18n from '@core/shared/lib/i18n';
+import { APP } from './app.config';
 
 const t = i18n.global.t;
 
 export const AUTH_PAGE = {
 	decoreImage: new URL('@core/shared/assets/img/decore.svg', import.meta.url).href,
-	get decoreText() { return t('config.authDecoreText') },
+	get decoreText() { return t('config.authDecoreText', { name: APP.name }) },
 };
 
 interface AUTH {
